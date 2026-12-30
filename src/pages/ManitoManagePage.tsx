@@ -212,8 +212,6 @@ export default function ManitoManagePage() {
           </div>
         )}
 
-        {message && <p className="form-message">{message}</p>}
-
         <section className="participants-section">
           <div className="section-head">
             <h2>참가자 ({participantIds.length}/{members.length})</h2>
@@ -245,6 +243,9 @@ export default function ManitoManagePage() {
             </div>
           )}
         </section>
+
+        {/* 부원이 많으면 목록이 길어지므로, 누른 버튼 바로 위에 결과를 보여준다 */}
+        {message && <p className="form-message" role="status">{message}</p>}
 
         <div className="action-buttons">
           <button className="btn-secondary" onClick={handleSave} disabled={busy || loading || members.length === 0}>

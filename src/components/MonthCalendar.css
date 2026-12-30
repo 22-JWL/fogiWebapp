@@ -56,6 +56,10 @@
 }
 
 .calendar-cell {
+  width: 100%;
+  padding: 0;
+  background-color: transparent;
+  font-weight: 400;
   aspect-ratio: 1;
   display: flex;
   flex-direction: column;
@@ -82,12 +86,22 @@
   background: transparent;
 }
 
+@media (min-width: 600px) {
+  .calendar-cell {
+    aspect-ratio: auto;
+    width: 48px;
+    height: 48px;
+    justify-self: center;
+  }
+}
+
 .day-number {
   margin-bottom: 2px;
 }
 
 .day-dots {
   display: flex;
+  align-items: center;
   gap: 2px;
 }
 
@@ -101,7 +115,7 @@
   background-color: var(--practice);
 }
 
-/* 색만으로 구분하지 않는다: 공연은 네모, 생일은 마름모 */
+/* 색만으로 구분하지 않는다: 공연은 네모, 회식은 막대, 생일은 마름모 */
 .dot.performance {
   background-color: var(--danger-fill);
   border-radius: 1.5px;
@@ -109,6 +123,9 @@
 
 .dot.meeting {
   background-color: var(--success);
+  width: 9px;
+  height: 4px;
+  border-radius: 2px;
 }
 
 .dot.birthday {

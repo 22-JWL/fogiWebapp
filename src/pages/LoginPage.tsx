@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FirebaseError } from 'firebase/app'
 import { useAuth } from '../context/AuthContext'
 import { Part, PART_LABELS } from '../types'
 import './LoginPage.css'
@@ -26,7 +27,10 @@ export default function LoginPage() {
         await signUp(email, password, name, part, birthday)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : '오류가 발생했습니다.')
+      // Firebase 가 준 오류는 영어 코드라 그대로 보여주지 않는다. 직접 던진 오류에는 해결 방법이 적혀 있다
+      setError(err instanceof Error && !(err instanceof FirebaseError)
+        ? err.message
+        : `${isLogin ? '로그인' : '회원가입'}하지 못했습니다. 이메일과 비밀번호, 인터넷 연결을 확인해 주세요.`)
     } finally {
       setLoading(false)
     }
@@ -111,7 +115,10 @@ export default function LoginPage() {
 
         <button
           className="toggle-btn"
-          onClick={() => setIsLogin(!isLogin)}
+          onClick={() => {
+            setIsLogin(!isLogin)
+            setError('')
+          }}
         >
           {isLogin ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인'}
         </button>

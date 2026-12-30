@@ -39,12 +39,6 @@
   background-color: var(--primary-dark);
 }
 
-:where(.schedule-manage-page) .schedule-list-section h2 {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-}
-
 :where(.schedule-manage-page) .loading-text,
 :where(.schedule-manage-page) .empty-text {
   text-align: center;

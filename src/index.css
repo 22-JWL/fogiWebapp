@@ -61,6 +61,11 @@
   }
 }
 
+/* 빈 필수 칸으로 이동할 때 고정된 상단 막대에 가려지지 않게 한다 */
+html {
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto,
     'Noto Sans KR', 'Malgun Gothic', 'Helvetica Neue', sans-serif;
@@ -121,7 +126,7 @@ body::before {
   align-items: center;
   gap: 12px;
   min-height: var(--header-h);
-  padding: 8px 16px;
+  padding: 8px max(16px, 50% - 284px); /* 넓은 화면에서는 600px 내용과 줄을 맞춘다 */
 }
 
 :is(.header, .page-header, .send-header, .stats-header, .mypage-header, .manito-header)::before {
@@ -173,8 +178,8 @@ body::before {
 .schedule-form,
 .send-form,
 .schedule-card,
-.selected-schedule-info,
-.summary-item,
+.attendance-summary,
+.rsvp-summary,
 .draw-status,
 .participants-section,
 .result-section,
@@ -258,9 +263,15 @@ button:active:not(:disabled) {
 
 /* 흐리게 만들지 않는다: '저장 중...' 도 읽혀야 한다 */
 button:disabled {
-  background-color: #3b3560;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
   color: var(--text-secondary);
   cursor: not-allowed;
+}
+
+.btn-primary:disabled {
+  background-color: #3b3560;
+  box-shadow: none;
 }
 
 /* ===== 입력 ===== */
@@ -279,9 +290,23 @@ textarea {
 }
 
 /* 펼친 목록이 비치면 글자를 읽을 수 없다 */
-select,
 option {
   background-color: var(--bg-card);
+}
+
+/* iOS 18 이하는 select 의 min-height 를 무시한다 */
+select {
+  height: 3em;
+}
+
+/* iOS 는 기본 모양의 날짜·시간 칸에 안쪽 여백을 더해 카드 밖으로 밀어낸다 (WebKit 301648) */
+input:is([type='date'], [type='time']) {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+::-webkit-date-and-time-value {
+  text-align: start;
 }
 
 input[type='radio'],
@@ -292,6 +317,7 @@ input[type='checkbox'] {
   padding: 0;
   flex-shrink: 0;
   accent-color: var(--primary-color);
+  color-scheme: light; /* 어두운 기본 모양은 꺼진 것처럼 보인다 */
 }
 
 ::placeholder {
@@ -349,6 +375,18 @@ textarea:focus {
 :is(.type-badge, .schedule-type, .schedule-type-badge).performance { background-color: rgba(255, 165, 160, 0.12); color: var(--danger); }
 :is(.type-badge, .schedule-type, .schedule-type-badge).meeting { background-color: rgba(91, 227, 160, 0.12); color: var(--success); }
 :is(.type-badge, .schedule-type, .schedule-type-badge).birthday { background-color: rgba(255, 163, 228, 0.12); color: var(--birthday); }
+
+/* 안내 문구가 낱말 중간에서 꺾이지 않게 */
+.error-message,
+.badge-progress {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 내용이 짧은 화면이 빈 공간으로 스크롤되지 않게: 아래 여백은 .layout-content 가 이미 준다 */
+.layout-content > * {
+  min-height: 0;
+}
 
 .loading-screen {
   display: flex;

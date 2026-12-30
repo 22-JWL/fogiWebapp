@@ -68,7 +68,6 @@
 
 /* Selected Schedule Info */
 :where(.attendance-manage-page) .selected-schedule-info {
-  padding: 14px;
   margin-bottom: 16px;
 }
 

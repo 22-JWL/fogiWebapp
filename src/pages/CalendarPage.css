@@ -115,6 +115,10 @@
   margin-top: 8px;
 }
 
+:where(.calendar-page) .rsvp-details:empty {
+  display: none;
+}
+
 :where(.calendar-page) .rsvp-group {
   display: flex;
   align-items: flex-start;

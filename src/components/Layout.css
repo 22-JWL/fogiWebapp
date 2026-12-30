@@ -11,13 +11,13 @@
   padding-bottom: calc(var(--nav-bottom) + var(--nav-h) + 32px);
 }
 
-/* 하단 막대 밑으로 들어가는 내용이 페이지 색으로 사라진다 */
+/* 하단 막대 밑으로 들어가는 내용이 페이지 색으로 사라진다.
+   pointer-events 를 끄지 말 것: 막대 바로 아래를 누르면 가려진 '불참'·'로그아웃' 이 눌린다 */
 .layout::after {
   content: '';
   position: fixed;
   inset: auto 0 0;
   z-index: 99;
-  height: calc(var(--nav-bottom) + var(--nav-h));
-  pointer-events: none;
-  background: linear-gradient(to top, rgba(18, 16, 31, 0.8), rgba(18, 16, 31, 0.5) 30%, rgba(18, 16, 31, 0));
+  height: calc(var(--nav-bottom) + 28px);
+  background: linear-gradient(to top, var(--bg-dark) var(--nav-bottom), rgba(18, 16, 31, 0));
 }

@@ -11,6 +11,11 @@
   padding: 0;
 }
 
+/* 꺼진 종은 회색 */
+:where(.home-page) .notification-btn:not(.active) {
+  filter: grayscale(1);
+}
+
 :where(.home-page) .notification-btn:disabled {
   cursor: wait;
 }

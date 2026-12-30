@@ -1,5 +1,5 @@
 import { MonthCalendarState } from '../hooks'
-import { calendarDates, monthLabel } from '../month'
+import { calendarDates, dateLabel, monthLabel } from '../month'
 import './MonthCalendar.css'
 
 interface MonthSelectorProps {
@@ -11,9 +11,9 @@ interface MonthSelectorProps {
 export function MonthSelector({ month, onChange, disabled }: MonthSelectorProps) {
   return (
     <div className="month-selector">
-      <button onClick={() => onChange(-1)} className="month-btn" disabled={disabled}>&lt;</button>
+      <button onClick={() => onChange(-1)} className="month-btn" disabled={disabled} aria-label="이전 달">&lt;</button>
       <span className="month-display">{monthLabel(month)}</span>
-      <button onClick={() => onChange(1)} className="month-btn" disabled={disabled}>&gt;</button>
+      <button onClick={() => onChange(1)} className="month-btn" disabled={disabled} aria-label="다음 달">&gt;</button>
     </div>
   )
 }
@@ -38,20 +38,23 @@ export default function MonthCalendar({ calendar, hint }: { calendar: MonthCalen
             if (!date) return <div key={idx} className="calendar-cell empty" />
             const daySchedules = schedules.filter(s => s.date === date)
             return (
-              <div
+              <button
                 key={idx}
+                type="button"
                 className={`calendar-cell clickable ${date === selectedDate ? 'selected' : ''}`}
                 onClick={() => selectDate(date)}
+                aria-pressed={date === selectedDate}
+                aria-label={`${dateLabel(date)}${daySchedules.length > 0 ? `, 일정 ${daySchedules.length}개` : ''}`}
               >
                 <span className="day-number">{Number(date.slice(8))}</span>
                 {daySchedules.length > 0 && (
-                  <div className="day-dots">
+                  <span className="day-dots">
                     {daySchedules.map(s => (
                       <span key={s.id} className={`dot ${s.type}`}></span>
                     ))}
-                  </div>
+                  </span>
                 )}
-              </div>
+              </button>
             )
           })}
         </div>

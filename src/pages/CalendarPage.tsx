@@ -63,6 +63,7 @@ export default function CalendarPage() {
                 key={status}
                 className={`attendance-btn ${status} ${statuses[currentUser.id] === status ? 'active' : ''}`}
                 onClick={() => handleRsvp(scheduleId, status)}
+                aria-pressed={statuses[currentUser.id] === status}
               >
                 {ATTENDANCE_STATUS_LABELS[status]}
               </button>

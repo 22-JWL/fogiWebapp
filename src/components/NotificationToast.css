@@ -8,6 +8,7 @@
   max-width: 480px;
   margin: 0 auto;
   padding: 14px 18px;
+  border: 1.5px solid var(--accent); /* 바로 아래 하단 막대와 구분된다 */
   border-radius: var(--r-card);
   animation: slideUp 0.25s ease-out;
 }

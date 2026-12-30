@@ -188,6 +188,7 @@ export default function AttendanceManagePage() {
                             key={status}
                             className={`attendance-btn ${status} ${attendanceMap[member.id] === status ? 'active' : ''}`}
                             onClick={() => handleAttendanceChange(member, status)}
+                            aria-pressed={attendanceMap[member.id] === status}
                           >
                             {ATTENDANCE_STATUS_LABELS[status]}
                           </button>

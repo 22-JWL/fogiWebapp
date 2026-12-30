@@ -2,18 +2,16 @@
   margin-bottom: 20px;
 }
 
-.concert-poster-section .section-header {
-  padding: 0 0 12px 0;
-}
-
 .concert-poster-section .section-header h2 {
   font-size: 1rem;
   color: var(--text-secondary);
   margin: 0;
 }
 
+/* 화면 끝까지 이어져야 옆으로 더 있다는 것이 보인다 (-16px 은 .main-content 의 여백) */
 .poster-swiper {
-  width: 100%;
+  margin: 0 -16px;
+  padding: 0 16px;
   overflow: hidden;
 }
 
@@ -97,6 +95,11 @@
   padding: 16px;
   animation: fadeIn 0.2s ease;
   overflow-y: auto;
+}
+
+/* 창 뒤의 페이지가 함께 스크롤되지 않게 */
+body:has(.image-modal) {
+  overflow: hidden;
 }
 
 @keyframes fadeIn {

@@ -68,7 +68,6 @@
 
 /* Selected Schedule Info */
 .rsvp-manage-page .selected-schedule-info {
-  padding: 14px;
   margin-bottom: 16px;
 }
 
@@ -147,6 +146,12 @@
   align-items: center;
   justify-content: space-between;
   min-height: 60px;
+}
+
+/* 아직 답하지 않은 부원을 훑어 찾기 쉽게 */
+.rsvp-manage-page .member-card.unknown .member-name {
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .rsvp-manage-page .member-info {

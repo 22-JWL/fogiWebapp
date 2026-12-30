@@ -235,6 +235,7 @@ export default function ScheduleForm({ schedule, initialDate, onSubmit, onCancel
                   type="button"
                   onClick={() => removeReminder(reminder.minutes)}
                   className="chip-remove"
+                  aria-label={`${reminder.label} 알림 삭제`}
                 >
                   ×
                 </button>
