@@ -1,6 +1,10 @@
 import { getToken, onMessage } from 'firebase/messaging'
-import { doc, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove, deleteField } from 'firebase/firestore'
+import {
+  collection, doc, setDoc, getDoc, getDocFromServer, arrayUnion, arrayRemove, deleteField
+} from 'firebase/firestore'
 import { db, getMessagingInstance } from './config'
+import { writeOnline } from './queries'
+import { Part } from '../types'
 
 const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY
 
@@ -68,51 +72,19 @@ export function checkIOSPushSupport(): { supported: boolean; reason?: string } {
   return { supported: true }
 }
 
-// Firebase Messaging Service Worker 등록
-async function registerFCMServiceWorker(): Promise<ServiceWorkerRegistration | null> {
+// 캐시와 푸시를 모두 맡는 앱 Service Worker(src/sw.ts)는 페이지가 열릴 때 자동 등록된다. 활성화될 때까지 기다린다.
+// 푸시 전용 SW를 따로 등록하면 안 된다 — 같은 scope 에는 하나만 살아남아 오프라인 캐시가 꺼진다.
+async function waitForServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) {
     console.log('[FCM] Service Worker를 지원하지 않는 브라우저입니다.')
     return null
   }
 
-  try {
-    // firebase-messaging-sw.js를 명시적으로 등록
-    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', {
-      scope: '/'
-    })
-
-    console.log('[FCM] Service Worker 등록 성공:', registration.scope)
-
-    // SW가 활성화될 때까지 대기
-    if (registration.installing) {
-      await new Promise<void>((resolve) => {
-        registration.installing!.addEventListener('statechange', function handler(e) {
-          if ((e.target as ServiceWorker).state === 'activated') {
-            registration.installing?.removeEventListener('statechange', handler)
-            resolve()
-          }
-        })
-      })
-    } else if (registration.waiting) {
-      await new Promise<void>((resolve) => {
-        registration.waiting!.addEventListener('statechange', function handler(e) {
-          if ((e.target as ServiceWorker).state === 'activated') {
-            registration.waiting?.removeEventListener('statechange', handler)
-            resolve()
-          }
-        })
-      })
-    }
-
-    // 최신 SW가 활성화되었는지 확인
-    await navigator.serviceWorker.ready
-    console.log('[FCM] Service Worker 활성화 완료')
-
-    return registration
-  } catch (error) {
-    console.error('[FCM] Service Worker 등록 실패:', error)
-    return null
-  }
+  // ready 는 등록된 SW가 없으면 영원히 끝나지 않는다
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 10000))
+  ])
 }
 
 // FCM 토큰 요청 및 저장
@@ -131,10 +103,9 @@ export async function requestNotificationPermission(userId: string): Promise<str
   }
 
   try {
-    // Service Worker 먼저 등록
-    const swRegistration = await registerFCMServiceWorker()
+    const swRegistration = await waitForServiceWorker()
     if (!swRegistration) {
-      console.log('[FCM] Service Worker 등록에 실패했습니다.')
+      console.log('[FCM] Service Worker가 준비되지 않았습니다.')
       return null
     }
 
@@ -191,53 +162,88 @@ async function saveTokenToFirestore(
   }, { merge: true })
 }
 
-// 포그라운드 메시지 리스너 설정
-export async function setupForegroundMessageListener(
+// 포그라운드 푸시를 받을 때마다 window 에 발생시키는 이벤트 (화면이 데이터를 새로고침하는 데 쓴다)
+export const PUSH_RECEIVED_EVENT = 'push-received'
+
+// 포그라운드 메시지 리스너 설정. 해제 함수를 돌려준다.
+// Firebase 는 리스너를 하나만 유지하므로(나중에 등록한 것이 앞의 것을 대체한다) NotificationToast 에서만 쓴다.
+export function listenForegroundMessages(
   onMessageReceived: (payload: { title: string; body: string }) => void
-) {
-  const messaging = await getMessagingInstance()
-  if (!messaging) return () => {}
+): () => void {
+  let cancelled = false
+  let unsubscribe: (() => void) | undefined
 
-  // 해제 함수를 돌려줘야 언마운트 때 정리할 수 있다 (안 하면 탭 이동마다 리스너가 쌓인다)
-  return onMessage(messaging, (payload) => {
-    console.log('포그라운드 메시지 수신:', payload)
+  getMessagingInstance()
+    .then((messaging) => {
+      // 준비되기 전에 해제됐으면 등록하지 않는다 (늦게 해제하면 새로 등록한 리스너까지 지워진다)
+      if (!messaging || cancelled) return
+      unsubscribe = onMessage(messaging, (payload) => {
+        onMessageReceived({
+          title: payload.notification?.title || '새 알림',
+          body: payload.notification?.body || ''
+        })
+      })
+    })
+    .catch((error) => console.error('[FCM] 포그라운드 리스너 등록 실패:', error))
 
-    const title = payload.notification?.title || '새 알림'
-    const body = payload.notification?.body || ''
-
-    onMessageReceived({ title, body })
-  })
-}
-
-// 한 사용자의 토큰 = 기기별 fcmTokens + 구버전 단일 fcmToken (중복 제거)
-// users 문서는 본인이 쓸 수 있는 값이라, 배열이 아니면 버린다 (안 그러면 문서 하나가 발송 전체를 죽인다)
-export function userTokens(data: { fcmToken?: string; fcmTokens?: string[] }): string[] {
-  return [...new Set([...(Array.isArray(data.fcmTokens) ? data.fcmTokens : []), ...(data.fcmToken ? [data.fcmToken] : [])])]
-}
-
-// 이 기기의 현재 FCM 토큰. 권한 요청 창을 띄우지 않고 SW 스크립트도 등록하지 않는다
-export async function getDeviceToken(): Promise<string | null> {
-  try {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return null
-
-    const messaging = await getMessagingInstance()
-    if (!messaging) return null
-
-    // 이미 등록된 SW만 쓴다 (registerFCMServiceWorker 를 부르면 페이지를 열 때마다 활성 SW가 바뀐다)
-    const registration = await navigator.serviceWorker.getRegistration()
-    if (!registration) return null
-
-    // 푸시 구독이 없으면 토큰도 없다 (getToken 은 구독이 없으면 새로 만들어 버린다)
-    if (!(await registration.pushManager.getSubscription())) return null
-
-    return (await getToken(messaging, {
-      vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration
-    })) || null
-  } catch (error) {
-    console.error('[FCM] 기기 토큰 조회 실패:', error)
-    return null
+  return () => {
+    cancelled = true
+    unsubscribe?.()
   }
+}
+
+// 푸시 발송 요청. 받을 사람은 서버(functions 의 sendPushNotification)가 정한다. targetParts 가 없으면 전체 발송.
+// 오프라인이면 실패한다 (기기에 보관되면 지난 공지가 며칠 뒤에 발송된다).
+export async function requestPush({ title, body, createdBy, targetParts }: {
+  title: string
+  body: string
+  createdBy: string
+  targetParts?: Part[]
+}) {
+  const ref = doc(collection(db, 'notifications'))
+  try {
+    await writeOnline(tx => tx.set(ref, {
+      title,
+      body,
+      targetType: targetParts ? 'parts' : 'all',
+      targetParts: targetParts ?? null,
+      createdBy,
+      createdAt: new Date().toISOString(),
+      status: 'pending'
+    }))
+  } catch (error) {
+    // 저장은 됐는데 응답만 끊겼을 수 있다. 실패로 알리면 매니저가 다시 보내 공지가 두 번 나간다
+    const saved = await getDocFromServer(ref).catch(() => null)
+    if (!saved?.exists()) throw error
+  }
+  return ref
+}
+
+// 한 사용자의 토큰 = 기기별 fcmTokens + 구버전 단일 fcmToken
+// users 문서는 본인이 쓸 수 있는 값이라, 배열이 아니면 버린다
+function userTokens(data: { fcmToken?: string; fcmTokens?: string[] }): string[] {
+  return [...(Array.isArray(data.fcmTokens) ? data.fcmTokens : []), ...(data.fcmToken ? [data.fcmToken] : [])]
+}
+
+// 이 기기의 현재 FCM 토큰. 알림을 켠 적이 없으면 null, 조회에 실패하면 예외를 던진다.
+// (실패를 null 로 바꾸면 '알림이 꺼져 있다'와 구분되지 않아, 끄기에 실패해도 꺼진 것으로 표시된다)
+// 권한 요청 창을 띄우지 않는다.
+async function getDeviceToken(): Promise<string | null> {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return null
+
+  const messaging = await getMessagingInstance()
+  if (!messaging) return null
+
+  const registration = await navigator.serviceWorker.getRegistration()
+  if (!registration) return null
+
+  // 푸시 구독이 없으면 토큰도 없다 (getToken 은 구독이 없으면 새로 만들어 버린다)
+  if (!(await registration.pushManager.getSubscription())) return null
+
+  return getToken(messaging, {
+    vapidKey: VAPID_KEY,
+    serviceWorkerRegistration: registration
+  })
 }
 
 // 이 기기가 해당 사용자의 알림 수신 기기로 등록돼 있는지
@@ -249,7 +255,7 @@ export async function isDeviceRegistered(userId: string): Promise<boolean> {
   return userDoc.exists() && userTokens(userDoc.data()).includes(token)
 }
 
-// 이 기기의 토큰만 지운다 (같은 계정의 다른 기기 알림은 그대로 둔다)
+// 이 기기의 토큰만 지운다 (같은 계정의 다른 기기 알림은 그대로 둔다). 서버에서 지우지 못하면 예외를 던진다
 export async function disableDeviceNotifications(userId: string): Promise<void> {
   const token = await getDeviceToken()
   if (!token) return
@@ -258,9 +264,9 @@ export async function disableDeviceNotifications(userId: string): Promise<void> 
   const userDoc = await getDoc(userRef)
   if (!userDoc.exists()) return
 
-  await updateDoc(userRef, {
+  await writeOnline(tx => tx.update(userRef, {
     fcmTokens: arrayRemove(token),
     // 구버전 단일 토큰이 이 기기의 것이면 함께 지운다
     ...(userDoc.data().fcmToken === token ? { fcmToken: deleteField() } : {})
-  })
+  }))
 }

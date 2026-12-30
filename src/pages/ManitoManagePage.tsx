@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react'
-import { collection, deleteField, doc, getDoc, getDocs, orderBy, query, writeBatch, WriteBatch } from 'firebase/firestore'
+import { Link } from 'react-router-dom'
+import { deleteField, doc, getDocFromServer, Transaction } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { writeOnline } from '../firebase/queries'
 import { useAuth } from '../context/AuthContext'
-import { ManitoConfig, ManitoAssignment, User, PART_LABELS } from '../types'
+import { useMembers } from '../hooks'
+import { addMonths, toMonthStr } from '../month'
+import { MonthSelector } from '../components/MonthCalendar'
+import { ManitoConfig, ManitoAssignment, PART_LABELS } from '../types'
 import { MANITO_COLLECTION, manitoAssignmentId, drawManito } from '../firebase/manito'
 import './ManitoManagePage.css'
-
-const thisMonth = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-}
 
 export default function ManitoManagePage() {
   const { currentUser } = useAuth()
   const isManager = currentUser?.role === 'manager'
 
-  const [selectedMonth, setSelectedMonth] = useState(thisMonth)
-  const [members, setMembers] = useState<User[]>([])
+  const [selectedMonth, setSelectedMonth] = useState(() => toMonthStr(new Date()))
+  const { members: loadedMembers, offline: membersOffline, failed: membersFailed } = useMembers(isManager)
+  // 일부만 있을 수 있는 캐시 명단으로 추첨하면 안 된다. 비어 있으면 저장·추첨 버튼이 잠긴다
+  const members = loadedMembers && !membersOffline ? loadedMembers : []
   const [participantIds, setParticipantIds] = useState<string[]>([])
   // 서버에 저장된 명단 — 명단이 바뀌었는지 판단해 기존 추첨을 무효화하는 데 쓴다
   const [serverRoster, setServerRoster] = useState<string[]>([])
@@ -26,19 +28,6 @@ export default function ManitoManagePage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-
-  useEffect(() => {
-    if (!isManager) return
-    const fetchMembers = async () => {
-      const snapshot = await getDocs(query(collection(db, 'users'), orderBy('name')))
-      // 승인 대기 계정은 부원 목록에서 뺀다
-      setMembers(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as User)).filter(u => u.role !== 'pending'))
-    }
-    fetchMembers().catch(e => {
-      console.error(e)
-      setMessage('부원 목록을 불러오지 못했습니다.')
-    })
-  }, [isManager])
 
   useEffect(() => {
     if (!isManager) return
@@ -55,14 +44,15 @@ export default function ManitoManagePage() {
       setPairs({})
 
       try {
-        const configSnap = await getDoc(doc(db, MANITO_COLLECTION, selectedMonth))
+        // 캐시로 보면 다른 매니저가 이미 추첨한 것을 모르고 덮어쓸 수 있어 서버에서만 읽는다
+        const configSnap = await getDocFromServer(doc(db, MANITO_COLLECTION, selectedMonth))
         const config = configSnap.exists() ? (configSnap.data() as ManitoConfig) : null
         const ids = config?.participantIds ?? []
 
         const loadedPairs: Record<string, string> = {}
         if (config?.drawnAt && ids.length > 0) {
           const snaps = await Promise.all(
-            ids.map(id => getDoc(doc(db, MANITO_COLLECTION, manitoAssignmentId(selectedMonth, id))))
+            ids.map(id => getDocFromServer(doc(db, MANITO_COLLECTION, manitoAssignmentId(selectedMonth, id))))
           )
           snaps.forEach(snap => {
             if (!snap.exists()) return
@@ -76,11 +66,11 @@ export default function ManitoManagePage() {
         setServerRoster(ids)
         setDrawnAt(config?.drawnAt ?? null)
         setPairs(loadedPairs)
+        setLoading(false)
       } catch (e) {
+        // loading 을 그대로 둬 저장·추첨 버튼을 잠근다 (기존 추첨을 모르는 채 덮어쓰면 안 된다)
         console.error(e)
-        if (!cancelled) setMessage('마니또 정보를 불러오지 못했습니다.')
-      } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) setMessage('마니또 정보를 불러오지 못했습니다. 연결을 확인한 뒤 페이지를 다시 열어 주세요.')
       }
     }
 
@@ -89,17 +79,6 @@ export default function ManitoManagePage() {
       cancelled = true
     }
   }, [isManager, selectedMonth])
-
-  const changeMonth = (delta: number) => {
-    const [year, month] = selectedMonth.split('-').map(Number)
-    const newDate = new Date(year, month - 1 + delta, 1)
-    setSelectedMonth(`${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`)
-  }
-
-  const formatMonthDisplay = () => {
-    const [year, month] = selectedMonth.split('-')
-    return `${year}년 ${parseInt(month)}월`
-  }
 
   const toggleParticipant = (id: string) => {
     setParticipantIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]))
@@ -111,8 +90,14 @@ export default function ManitoManagePage() {
 
   const configRef = () => doc(db, MANITO_COLLECTION, selectedMonth)
 
-  const deleteAssignments = (batch: WriteBatch, ids: string[]) =>
-    ids.forEach(id => batch.delete(doc(db, MANITO_COLLECTION, manitoAssignmentId(selectedMonth, id))))
+  const deleteAssignments = (tx: Transaction, ids: string[]) =>
+    ids.forEach(id => tx.delete(doc(db, MANITO_COLLECTION, manitoAssignmentId(selectedMonth, id))))
+
+  // 페이지를 연 뒤에 다른 매니저가 추첨했거나, 추첨은 됐는데 응답만 끊겼으면 덮어쓰지 않고 실패한다
+  const assertDrawUnchanged = async (tx: Transaction) => {
+    const snap = await tx.get(configRef())
+    if ((snap.data()?.drawnAt ?? null) !== drawnAt) throw new Error('추첨 상태가 바뀌었습니다.')
+  }
 
   const sameRoster = (a: string[], b: string[]) =>
     a.length === b.length && [...a].sort().join() === [...b].sort().join()
@@ -125,14 +110,15 @@ export default function ManitoManagePage() {
     setMessage('')
     try {
       const now = new Date().toISOString()
-      const batch = writeBatch(db)
-      if (invalidate) deleteAssignments(batch, members.map(m => m.id))
-      batch.set(
-        configRef(),
-        { month: selectedMonth, participantIds, updatedAt: now, ...(invalidate ? { drawnAt: deleteField() } : {}) },
-        { merge: true }
-      )
-      await batch.commit()
+      await writeOnline(async tx => {
+        await assertDrawUnchanged(tx)
+        if (invalidate) deleteAssignments(tx, members.map(m => m.id))
+        tx.set(
+          configRef(),
+          { month: selectedMonth, participantIds, updatedAt: now, ...(invalidate ? { drawnAt: deleteField() } : {}) },
+          { merge: true }
+        )
+      })
       setServerRoster(participantIds)
       if (invalidate) {
         setDrawnAt(null)
@@ -141,7 +127,7 @@ export default function ManitoManagePage() {
       setMessage(invalidate ? '명단을 저장했습니다. 다시 추첨해 주세요.' : '참가자 명단을 저장했습니다.')
     } catch (e) {
       console.error(e)
-      setMessage('저장에 실패했습니다.')
+      setMessage('저장을 확인하지 못했습니다. 연결을 확인하고, 페이지를 다시 열어 현재 상태를 본 뒤 다시 시도해 주세요.')
     } finally {
       setBusy(false)
     }
@@ -161,30 +147,30 @@ export default function ManitoManagePage() {
     try {
       const result = drawManito(participantIds)
       const now = new Date().toISOString()
-      const batch = writeBatch(db)
+      await writeOnline(async tx => {
+        await assertDrawUnchanged(tx)
 
-      // 참가자가 아닌 부원의 이전 배정 문서 정리 (참가자 문서는 아래 set이 덮어쓴다)
-      deleteAssignments(batch, members.filter(m => !participantIds.includes(m.id)).map(m => m.id))
+        // 참가자가 아닌 부원의 이전 배정 문서 정리 (참가자 문서는 아래 set이 덮어쓴다)
+        deleteAssignments(tx, members.filter(m => !participantIds.includes(m.id)).map(m => m.id))
 
-      Object.entries(result).forEach(([userId, targetId]) => {
-        const assignment: ManitoAssignment = { month: selectedMonth, userId, targetId, createdAt: now }
-        batch.set(doc(db, MANITO_COLLECTION, manitoAssignmentId(selectedMonth, userId)), assignment)
+        Object.entries(result).forEach(([userId, targetId]) => {
+          const assignment: ManitoAssignment = { month: selectedMonth, userId, targetId, createdAt: now }
+          tx.set(doc(db, MANITO_COLLECTION, manitoAssignmentId(selectedMonth, userId)), assignment)
+        })
+
+        tx.set(
+          configRef(),
+          { month: selectedMonth, participantIds, drawnAt: now, updatedAt: now },
+          { merge: true }
+        )
       })
-
-      batch.set(
-        configRef(),
-        { month: selectedMonth, participantIds, drawnAt: now, updatedAt: now },
-        { merge: true }
-      )
-
-      await batch.commit()
       setPairs(result)
       setDrawnAt(now)
       setServerRoster(participantIds)
       setMessage(`${participantIds.length}명 추첨을 완료했습니다.`)
     } catch (e) {
       console.error(e)
-      setMessage(e instanceof Error ? e.message : '추첨에 실패했습니다.')
+      setMessage('추첨을 확인하지 못했습니다. 연결을 확인하고, 페이지를 다시 열어 현재 상태를 본 뒤 다시 시도해 주세요.')
     } finally {
       setBusy(false)
     }
@@ -198,7 +184,7 @@ export default function ManitoManagePage() {
         <div className="access-denied">
           <h2>접근 권한 없음</h2>
           <p>매니저만 마니또를 관리할 수 있습니다.</p>
-          <a href="/" className="btn-primary">홈으로 돌아가기</a>
+          <Link to="/" className="btn-primary">홈으로 돌아가기</Link>
         </div>
       </div>
     )
@@ -207,22 +193,24 @@ export default function ManitoManagePage() {
   return (
     <div className="manito-manage-page">
       <header className="page-header">
-        <a href="/" className="back-btn">&larr; 뒤로</a>
+        <Link to="/" className="back-btn">&larr; 뒤로</Link>
         <h1>마니또 관리</h1>
       </header>
 
       <main className="page-content">
-        <div className="month-selector">
-          <button onClick={() => changeMonth(-1)} className="month-btn" disabled={busy}>&lt;</button>
-          <span className="month-display">{formatMonthDisplay()}</span>
-          <button onClick={() => changeMonth(1)} className="month-btn" disabled={busy}>&gt;</button>
-        </div>
+        <MonthSelector
+          month={selectedMonth}
+          onChange={delta => setSelectedMonth(addMonths(selectedMonth, delta))}
+          disabled={busy}
+        />
 
-        <div className="draw-status">
-          {drawnAt
-            ? `추첨 완료 · ${new Date(drawnAt).toLocaleString('ko-KR')}`
-            : '아직 추첨하지 않았습니다.'}
-        </div>
+        {!loading && (
+          <div className="draw-status">
+            {drawnAt
+              ? `추첨 완료 · ${new Date(drawnAt).toLocaleString('ko-KR')}`
+              : '아직 추첨하지 않았습니다.'}
+          </div>
+        )}
 
         {message && <p className="form-message">{message}</p>}
 
@@ -235,9 +223,11 @@ export default function ManitoManagePage() {
           </div>
 
           {loading ? (
-            <p className="loading-text">로딩 중...</p>
+            !message && <p className="loading-text">로딩 중...</p>
           ) : members.length === 0 ? (
-            <p className="empty-text">부원이 없습니다.</p>
+            <p className="empty-text">
+              {membersFailed || membersOffline ? '부원 목록을 불러오지 못했습니다. 연결되면 자동으로 다시 불러옵니다.' : '로딩 중...'}
+            </p>
           ) : (
             <div className="member-list">
               {members.map(member => (
@@ -257,10 +247,10 @@ export default function ManitoManagePage() {
         </section>
 
         <div className="action-buttons">
-          <button className="btn-secondary" onClick={handleSave} disabled={busy || loading}>
+          <button className="btn-secondary" onClick={handleSave} disabled={busy || loading || members.length === 0}>
             저장
           </button>
-          <button className="btn-primary" onClick={handleDraw} disabled={busy || loading || participantIds.length < 2}>
+          <button className="btn-primary" onClick={handleDraw} disabled={busy || loading || members.length === 0 || participantIds.length < 2}>
             {drawnAt ? '다시 추첨' : '추첨 실행'}
           </button>
         </div>

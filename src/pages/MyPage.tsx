@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
 import { useAuth } from '../context/AuthContext'
@@ -10,9 +11,13 @@ import {
 import { PART_LABELS } from '../types'
 import './MyPage.css'
 
+// 'default' = 아직 묻지 않았거나 권한 창을 그냥 닫은 상태 (다시 요청할 수 있다)
+const readPermission = (): NotificationPermission =>
+  'Notification' in window ? Notification.permission : 'default'
+
 export default function MyPage() {
   const { currentUser, signOut } = useAuth()
-  const [notificationStatus, setNotificationStatus] = useState<'pending' | 'granted' | 'denied'>('pending')
+  const [notificationStatus, setNotificationStatus] = useState(readPermission)
   const [hasToken, setHasToken] = useState(false)
   const [isRegistering, setIsRegistering] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -21,11 +26,6 @@ export default function MyPage() {
 
   useEffect(() => {
     if (!currentUser) return
-
-    // 알림 권한 상태 확인
-    if ('Notification' in window) {
-      setNotificationStatus(Notification.permission as 'pending' | 'granted' | 'denied')
-    }
 
     // 이 기기가 알림 수신 기기로 등록돼 있는지 확인
     // (등록이 없다고 자동으로 재등록하지 않는다 — 사용자가 끈 알림이 되살아난다)
@@ -49,11 +49,11 @@ export default function MyPage() {
 
     try {
       const token = await requestNotificationPermission(currentUser.id)
+      setNotificationStatus(readPermission())
       if (token) {
-        setNotificationStatus('granted')
         setHasToken(true)
       } else {
-        setNotificationStatus('denied')
+        setErrorMessage('알림이 켜지지 않았습니다. 브라우저의 알림 권한을 확인한 뒤 다시 시도해 주세요.')
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : '알림 등록에 실패했습니다.'
@@ -153,36 +153,36 @@ export default function MyPage() {
         {currentUser.role === 'manager' && (
           <section className="manager-section card">
             <h3>매니저 메뉴</h3>
-            <a href="/member-approval" className="menu-link">
+            <Link to="/member-approval" className="menu-link">
               <span className="menu-icon">🙋</span>
               <span className="menu-text">가입 승인{pendingCount > 0 && ` (${pendingCount})`}</span>
               <span className="menu-arrow">›</span>
-            </a>
-            <a href="/send-notification" className="menu-link">
+            </Link>
+            <Link to="/send-notification" className="menu-link">
               <span className="menu-icon">📢</span>
               <span className="menu-text">공지사항 발송</span>
               <span className="menu-arrow">›</span>
-            </a>
-            <a href="/schedule-manage" className="menu-link">
+            </Link>
+            <Link to="/schedule-manage" className="menu-link">
               <span className="menu-icon">📅</span>
               <span className="menu-text">일정 관리</span>
               <span className="menu-arrow">›</span>
-            </a>
-            <a href="/attendance-manage" className="menu-link">
+            </Link>
+            <Link to="/attendance-manage" className="menu-link">
               <span className="menu-icon">✅</span>
               <span className="menu-text">출석 관리</span>
               <span className="menu-arrow">›</span>
-            </a>
-            <a href="/rsvp-manage" className="menu-link">
+            </Link>
+            <Link to="/rsvp-manage" className="menu-link">
               <span className="menu-icon">📋</span>
               <span className="menu-text">참석 예정 확인</span>
               <span className="menu-arrow">›</span>
-            </a>
-            <a href="/manito-manage" className="menu-link">
+            </Link>
+            <Link to="/manito-manage" className="menu-link">
               <span className="menu-icon">🎁</span>
               <span className="menu-text">마니또 관리</span>
               <span className="menu-arrow">›</span>
-            </a>
+            </Link>
           </section>
         )}
 

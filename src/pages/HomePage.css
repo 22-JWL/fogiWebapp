@@ -2,7 +2,7 @@
   min-height: 100vh;
 }
 
-.header {
+:where(.home-page) .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -11,7 +11,7 @@
   border-bottom: 1px solid #333;
 }
 
-.notification-btn {
+:where(.home-page) .notification-btn {
   width: 44px;
   height: 44px;
   background: none;
@@ -25,44 +25,44 @@
   filter: grayscale(50%);
 }
 
-.notification-btn:hover:not(.active):not(:disabled) {
+:where(.home-page) .notification-btn:hover:not(.active):not(:disabled) {
   transform: scale(1.1);
   filter: none;
 }
 
-.notification-btn.active {
+:where(.home-page) .notification-btn.active {
   cursor: default;
   filter: none;
 }
 
-.notification-btn:disabled {
+:where(.home-page) .notification-btn:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 
-.header-content h1 {
+:where(.home-page) .header-content h1 {
   font-size: 1.5rem;
   color: var(--primary-color);
   margin: 0 0 8px;
 }
 
-.welcome-text {
+:where(.home-page) .welcome-text {
   color: var(--text-secondary);
   font-size: 14px;
   margin: 0;
 }
 
-.welcome-text strong {
+:where(.home-page) .welcome-text strong {
   color: var(--text-primary);
 }
 
-.main-content {
+:where(.home-page) .main-content {
   padding: 20px;
   max-width: 600px;
   margin: 0 auto;
 }
 
-.loading {
+:where(.home-page) .loading {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -71,37 +71,37 @@
 }
 
 /* 섹션 헤더 */
-.section-header {
+:where(.home-page) .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
 }
 
-.section-header h2 {
+:where(.home-page) .section-header h2 {
   font-size: 1rem;
   color: var(--text-secondary);
   margin: 0;
 }
 
-.see-all {
+:where(.home-page) .see-all {
   font-size: 13px;
   color: var(--primary-color);
   text-decoration: none;
 }
 
-.see-all:hover {
+:where(.home-page) .see-all:hover {
   text-decoration: underline;
 }
 
 /* 일정 리스트 */
-.schedule-list {
+:where(.home-page) .schedule-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.schedule-item {
+:where(.home-page) .schedule-item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -110,7 +110,7 @@
   border-radius: 8px;
 }
 
-.schedule-type {
+:where(.home-page) .schedule-type {
   padding: 6px 10px;
   border-radius: 6px;
   font-size: 11px;
@@ -118,22 +118,27 @@
   white-space: nowrap;
 }
 
-.schedule-type.practice {
+:where(.home-page) .schedule-type.practice {
   background-color: rgba(52, 152, 219, 0.2);
   color: #3498db;
 }
 
-.schedule-type.performance {
+:where(.home-page) .schedule-type.performance {
   background-color: rgba(231, 76, 60, 0.2);
   color: #e74c3c;
 }
 
-.schedule-type.meeting {
+:where(.home-page) .schedule-type.meeting {
   background-color: rgba(46, 204, 113, 0.2);
   color: #2ecc71;
 }
 
-.schedule-info {
+:where(.home-page) .schedule-type.birthday {
+  background-color: rgba(233, 30, 99, 0.2);
+  color: #e91e63;
+}
+
+:where(.home-page) .schedule-info {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -141,7 +146,7 @@
   min-width: 0;
 }
 
-.schedule-title {
+:where(.home-page) .schedule-title {
   font-size: 14px;
   font-weight: 500;
   color: var(--text-primary);
@@ -150,19 +155,19 @@
   text-overflow: ellipsis;
 }
 
-.schedule-meta {
+:where(.home-page) .schedule-meta {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
 /* 공지사항 리스트 */
-.notification-list {
+:where(.home-page) .notification-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.notification-item {
+:where(.home-page) .notification-item {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -172,7 +177,7 @@
   border-radius: 8px;
 }
 
-.notification-content {
+:where(.home-page) .notification-content {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -180,13 +185,13 @@
   min-width: 0;
 }
 
-.notification-title {
+:where(.home-page) .notification-title {
   font-size: 14px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
-.notification-body {
+:where(.home-page) .notification-body {
   font-size: 13px;
   color: var(--text-secondary);
   display: -webkit-box;
@@ -195,14 +200,14 @@
   overflow: hidden;
 }
 
-.notification-time {
+:where(.home-page) .notification-time {
   font-size: 11px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
 /* 빈 상태 */
-.empty-message {
+:where(.home-page) .empty-message {
   text-align: center;
   color: var(--text-secondary);
   font-size: 14px;
@@ -211,35 +216,35 @@
 }
 
 /* 사진 CTA */
-.photo-cta {
+:where(.home-page) .photo-cta {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.photo-cta-content {
+:where(.home-page) .photo-cta-content {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.photo-icon {
+:where(.home-page) .photo-icon {
   font-size: 32px;
 }
 
-.photo-text h3 {
+:where(.home-page) .photo-text h3 {
   font-size: 15px;
   margin: 0 0 4px;
   color: var(--text-primary);
 }
 
-.photo-text p {
+:where(.home-page) .photo-text p {
   font-size: 13px;
   color: var(--text-secondary);
   margin: 0;
 }
 
-.photo-btn {
+:where(.home-page) .photo-btn {
   display: block;
   text-align: center;
   padding: 12px;
@@ -251,85 +256,46 @@
   font-weight: 500;
 }
 
-.photo-btn:hover {
+:where(.home-page) .photo-btn:hover {
   opacity: 0.9;
 }
 
 /* 퀵 정보 */
-.quick-info {
+:where(.home-page) .quick-info {
   display: flex;
   justify-content: space-around;
 }
 
-.info-item {
+:where(.home-page) .info-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
 
-.info-label {
+:where(.home-page) .info-label {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
-.info-value {
+:where(.home-page) .info-value {
   font-size: 15px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
-.role-badge {
+:where(.home-page) .role-badge {
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
 }
 
-.role-badge.manager {
+:where(.home-page) .role-badge.manager {
   background-color: var(--primary-color);
   color: white;
 }
 
-.role-badge.member {
+:where(.home-page) .role-badge.member {
   background-color: #333;
   color: var(--text-secondary);
-}
-
-/* 토스트 */
-.toast {
-  position: fixed;
-  bottom: 90px;
-  left: 20px;
-  right: 20px;
-  max-width: 400px;
-  margin: 0 auto;
-  background-color: var(--primary-color);
-  color: white;
-  padding: 16px 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  animation: slideUp 0.3s ease;
-  z-index: 1000;
-}
-
-.toast strong {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.toast p {
-  font-size: 14px;
-  opacity: 0.9;
-  margin: 0;
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }

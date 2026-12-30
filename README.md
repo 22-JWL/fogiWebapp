@@ -99,9 +99,8 @@ bandmate/
 │   │   └── ...
 │   ├── types/              # TypeScript 타입 정의
 │   ├── App.tsx             # 라우팅 설정
-│   └── sw.ts               # Service Worker 설정
-├── public/
-│   └── firebase-messaging-sw.js # 백그라운드 메시지 처리를 위한 SW
+│   └── sw.ts               # Service Worker (오프라인 캐시 + 백그라운드 메시지 처리)
+├── public/                 # 아이콘·이미지
 └── vite.config.ts          # Vite 및 PWA 플러그인 설정
 ```
 
@@ -131,12 +130,17 @@ npm install
 npm run dev
 ```
 
-### 4. Cloud Functions 배포 (옵션)
-백엔드 로직을 수정했다면 함수를 배포해야 합니다.
+### 4. 배포
+보안 규칙, Cloud Functions, 웹 앱을 함께 배포합니다.
 ```bash
-cd functions
-npm install
-npm run deploy
+npm run build
+npm --prefix functions install
+firebase deploy
+```
+나눠서 배포한다면 웹 앱을 마지막에 올려야 합니다. 새 웹 앱은 알림 수신자를 함수에 맡기므로, 함수가 예전 버전이면 공지가 발송되지 않습니다.
+```bash
+firebase deploy --only firestore,functions
+firebase deploy --only hosting
 ```
 
 ## 🔒 보안 (Security)

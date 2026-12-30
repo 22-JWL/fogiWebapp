@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { collection, getDocs, addDoc, onSnapshot, DocumentReference, DocumentData } from 'firebase/firestore'
-import { db } from '../firebase/config'
+import { Link } from 'react-router-dom'
+import { onSnapshot, DocumentReference, DocumentData } from 'firebase/firestore'
 import { useAuth } from '../context/AuthContext'
-import { userTokens } from '../firebase/fcm'
-import { Part, PART_LABELS, User } from '../types'
+import { requestPush } from '../firebase/fcm'
+import { Part, PART_LABELS } from '../types'
 import './SendNotificationPage.css'
 
 // 서버(Cloud Functions)가 발송 결과를 기록할 때까지 기다린다.
@@ -43,7 +43,7 @@ export default function SendNotificationPage() {
         <div className="access-denied">
           <h2>접근 권한 없음</h2>
           <p>매니저만 공지사항을 발송할 수 있습니다.</p>
-          <a href="/" className="btn-primary">홈으로 돌아가기</a>
+          <Link to="/" className="btn-primary">홈으로 돌아가기</Link>
         </div>
       </div>
     )
@@ -63,46 +63,11 @@ export default function SendNotificationPage() {
     setSending(true)
 
     try {
-      // 모든 사용자 조회 후 클라이언트에서 필터링
-      const usersSnapshot = await getDocs(collection(db, 'users'))
-      const tokenSet = new Set<string>() // 같은 토큰이 두 번 들어가지 않게 한다
-
-      console.log('[발송] 전체 사용자 수:', usersSnapshot.size)
-
-      usersSnapshot.forEach((doc) => {
-        const userData = doc.data() as User
-        console.log('[발송] 사용자:', userData.name, '파트:', userData.part, '토큰 수:', userTokens(userData).length)
-
-        // 승인 대기 계정은 알림 대상이 아니다
-        if (userData.role === 'pending') return
-
-        // 전체 발송이거나, 선택된 파트에 해당하는 경우 (한 사용자의 모든 기기 토큰)
-        if (targetType === 'all' || selectedParts.includes(userData.part)) {
-          userTokens(userData).forEach((token) => tokenSet.add(token))
-        }
-      })
-
-      const tokens = [...tokenSet]
-      console.log('[발송] 발송 대상 토큰 수:', tokens.length)
-
-      if (tokens.length === 0) {
-        setResult({
-          success: false,
-          message: '알림을 받을 대상이 없습니다. (알림 활성화한 멤버가 없음)'
-        })
-        return
-      }
-
-      // Firestore에 알림 기록 저장 (Cloud Functions에서 실제 발송)
-      const notificationRef = await addDoc(collection(db, 'notifications'), {
+      const notificationRef = await requestPush({
         title,
         body: content,
-        targetType,
-        targetParts: targetType === 'parts' ? selectedParts : null,
-        tokens,
         createdBy: currentUser.id,
-        createdAt: new Date().toISOString(),
-        status: 'pending'
+        targetParts: targetType === 'parts' ? selectedParts : undefined
       })
 
       // 문서 저장만으로는 발송된 것이 아니다. 서버가 실제로 보냈는지 확인한 뒤에 결과를 알린다
@@ -120,8 +85,13 @@ export default function SendNotificationPage() {
         setContent('')
         setTargetType('all')
         setSelectedParts([])
+      } else if (sendResult?.status === 'no_tokens') {
+        setResult({
+          success: false,
+          message: '알림을 받을 대상이 없습니다. (알림 활성화한 멤버가 없음)'
+        })
       } else if (sendResult) {
-        // status: 'error' | 'no_tokens', 또는 'sent' 지만 한 대도 성공하지 못한 경우
+        // status: 'error', 또는 'sent' 지만 한 대도 성공하지 못한 경우
         setResult({
           success: false,
           message: '알림 발송에 실패했습니다. 공지가 전달되지 않았으니 다른 방법으로도 알려 주세요.'
@@ -136,7 +106,7 @@ export default function SendNotificationPage() {
       console.error('알림 발송 오류:', error)
       setResult({
         success: false,
-        message: '알림 발송 중 오류가 발생했습니다.'
+        message: '발송 여부를 확인하지 못했습니다. 이미 발송됐을 수 있으니, 알림이 도착했는지 확인한 뒤 다시 보내 주세요.'
       })
     } finally {
       setSending(false)
@@ -146,7 +116,7 @@ export default function SendNotificationPage() {
   return (
     <div className="send-page">
       <header className="send-header">
-        <a href="/" className="back-btn">&larr; 뒤로</a>
+        <Link to="/" className="back-btn">&larr; 뒤로</Link>
         <h1>공지사항 발송</h1>
       </header>
 

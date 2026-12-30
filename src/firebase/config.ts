@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
 import { getMessaging, isSupported } from 'firebase/messaging'
 
@@ -13,7 +13,12 @@ const firebaseConfig = {
 }
 
 export const app = initializeApp(firebaseConfig)
-export const db = getFirestore(app)
+
+// 아직 서버로 보내지 못한 쓰기를 기기에 저장해 둔다.
+// 기본값(메모리)이면 신호가 약한 곳에서 체크한 출석이 앱을 닫는 순간 사라진다.
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+})
 export const auth = getAuth(app)
 
 // FCM은 브라우저 지원 여부 확인 후 초기화

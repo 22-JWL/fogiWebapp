@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { collection, getDocs, query, orderBy, where } from 'firebase/firestore'
+import { collection, getDocsFromServer, query, orderBy, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { fetchMembers, withId } from '../firebase/queries'
 import { useAuth } from '../context/AuthContext'
-import { Schedule, Attendance, PART_LABELS, User } from '../types'
+import { toMonthStr } from '../month'
+import { Schedule, Attendance, PART_LABELS } from '../types'
 import {
   BADGES,
   BADGE_GROUP_LABELS,
@@ -40,6 +42,7 @@ export default function AttendanceStatsPage() {
   const [monthlyStats, setMonthlyStats] = useState<MonthlyStats[]>([])
   const [badgeStats, setBadgeStats] = useState<BadgeStats | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState<{ my?: boolean; all?: boolean }>({})
   const [viewMode, setViewMode] = useState<'my' | 'all'>('my')
 
   useEffect(() => {
@@ -58,22 +61,17 @@ export default function AttendanceStatsPage() {
     setIsLoading(true)
 
     try {
-      // 모든 일정 가져오기
-      const schedulesSnap = await getDocs(
+      // 모든 일정 가져오기 (캐시에는 일부 기록만 있을 수 있어 통계는 서버에서만 읽는다)
+      const schedulesSnap = await getDocsFromServer(
         query(collection(db, 'schedules'), orderBy('date', 'desc'))
       )
-      const schedules: Schedule[] = []
-      schedulesSnap.forEach((doc) => {
-        schedules.push({ id: doc.id, ...doc.data() } as Schedule)
-      })
+      const schedules = schedulesSnap.docs.map((d) => withId<Schedule>(d))
 
       // 내 출석 기록만 가져온다 (전체를 읽고 버리면 부원 수 x 일정 수만큼 읽기 비용이 든다)
-      const myAttendancesSnap = await getDocs(
+      const myAttendancesSnap = await getDocsFromServer(
         query(collection(db, 'attendances'), where('userId', '==', currentUser.id))
       )
-      const myAttendances: Attendance[] = myAttendancesSnap.docs.map(
-        (doc) => ({ id: doc.id, ...doc.data() } as Attendance)
-      )
+      const myAttendances = myAttendancesSnap.docs.map((d) => withId<Attendance>(d))
 
       // 내 통계 계산
       const myStatsData: UserStats = {
@@ -105,8 +103,7 @@ export default function AttendanceStatsPage() {
       const monthlyData: { [key: string]: MonthlyStats } = {}
       const now = new Date()
       for (let i = 0; i < 6; i++) {
-        const date = new Date(now.getFullYear(), now.getMonth() - i, 1)
-        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+        const key = toMonthStr(new Date(now.getFullYear(), now.getMonth() - i, 1))
         monthlyData[key] = { month: key, attending: 0, late: 0, absent: 0 }
       }
 
@@ -123,9 +120,10 @@ export default function AttendanceStatsPage() {
       })
 
       setMonthlyStats(Object.values(monthlyData).reverse())
-
+      setLoadFailed((prev) => ({ ...prev, my: false }))
     } catch (error) {
       console.error('통계 로드 실패:', error)
+      setLoadFailed((prev) => ({ ...prev, my: true }))
     } finally {
       setIsLoading(false)
     }
@@ -134,15 +132,13 @@ export default function AttendanceStatsPage() {
   const loadAllStats = async () => {
     if (!currentUser) return
     try {
-      const [usersSnap, attendancesSnap] = await Promise.all([
-        getDocs(collection(db, 'users')),
-        getDocs(collection(db, 'attendances'))
+      const [{ members }, attendancesSnap] = await Promise.all([
+        fetchMembers(),
+        getDocsFromServer(collection(db, 'attendances'))
       ])
-      const attendances = attendancesSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Attendance))
+      const attendances = attendancesSnap.docs.map((d) => withId<Attendance>(d))
 
-      // 승인 대기 계정은 부원 통계에서 뺀다
-      const allStatsData: UserStats[] = usersSnap.docs.filter((d) => d.data().role !== 'pending').map((d) => {
-        const user = { id: d.id, ...d.data() } as User
+      const allStatsData: UserStats[] = members.map((user) => {
         const userAttendances = attendances.filter((a) => a.userId === user.id)
         const attending = userAttendances.filter((a) => a.status === 'attending').length
         const late = userAttendances.filter((a) => a.status === 'late').length
@@ -162,8 +158,10 @@ export default function AttendanceStatsPage() {
 
       allStatsData.sort((a, b) => b.rate - a.rate)
       setAllStats(allStatsData)
+      setLoadFailed((prev) => ({ ...prev, all: false }))
     } catch (error) {
       console.error('전체 통계 로드 실패:', error)
+      setLoadFailed((prev) => ({ ...prev, all: true }))
     }
   }
 
@@ -203,7 +201,11 @@ export default function AttendanceStatsPage() {
         </div>
       )}
 
-      {viewMode === 'my' && myStats && (
+      {loadFailed[viewMode] && (
+        <div className="loading">통계를 불러오지 못했습니다. 연결을 확인한 뒤 다시 열어 주세요.</div>
+      )}
+
+      {viewMode === 'my' && myStats && !loadFailed.my && (
         <div className="stats-content">
           {badgeStats && (
             <section className="badges-section card">
@@ -338,7 +340,7 @@ export default function AttendanceStatsPage() {
         </div>
       )}
 
-      {viewMode === 'all' && currentUser.role === 'manager' && (
+      {viewMode === 'all' && currentUser.role === 'manager' && !loadFailed.all && (
         <div className="stats-content">
           <section className="all-stats card">
             <h2>전체 멤버 출석 현황</h2>

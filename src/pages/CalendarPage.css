@@ -4,7 +4,7 @@
   flex-direction: column;
 }
 
-.page-header {
+:where(.calendar-page) .page-header {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -13,17 +13,17 @@
   border-bottom: 1px solid #333;
 }
 
-.back-btn {
+:where(.calendar-page) .back-btn {
   color: var(--primary-color);
   text-decoration: none;
   font-size: 1.2rem;
 }
 
-.page-header h1 {
+:where(.calendar-page) .page-header h1 {
   font-size: 1.2rem;
 }
 
-.page-content {
+:where(.calendar-page) .page-content {
   flex: 1;
   padding: 20px;
   max-width: 600px;
@@ -31,155 +31,27 @@
   width: 100%;
 }
 
-/* Month Selector */
-.month-selector {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.month-btn {
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-size: 18px;
-  padding: 0;
-}
-
-.month-display {
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-/* Mini Calendar */
-.mini-calendar {
-  background-color: var(--bg-card);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.calendar-header {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.calendar-day-name {
-  font-size: 12px;
-  color: var(--text-secondary);
-  padding: 8px 0;
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-
-.calendar-cell {
-  aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  border-radius: 8px;
-  position: relative;
-}
-
-.calendar-cell.clickable {
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.calendar-cell.clickable:hover {
-  background-color: var(--primary-color);
-}
-
-.calendar-cell.selected {
-  background-color: var(--primary-color);
-  color: white;
-  font-weight: 600;
-}
-
-.calendar-cell.empty {
-  background: transparent;
-}
-
-.day-number {
-  margin-bottom: 2px;
-}
-
-.day-dots {
-  display: flex;
-  gap: 2px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.dot.practice {
-  background-color: #3498db;
-}
-
-.dot.performance {
-  background-color: #e74c3c;
-}
-
-.dot.meeting {
-  background-color: #2ecc71;
-}
-
-.dot.birthday {
-  background-color: #ec5eb6;
-}
-
-/* Legend */
-.legend {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
 /* Schedule Section */
-.schedule-section h2 {
+:where(.calendar-page) .schedule-section h2 {
   font-size: 1rem;
   color: var(--text-secondary);
   margin-bottom: 12px;
 }
 
-.loading-text,
-.empty-text {
+:where(.calendar-page) .loading-text,
+:where(.calendar-page) .empty-text {
   text-align: center;
   color: var(--text-secondary);
   padding: 20px 0;
 }
 
-.schedule-list {
+:where(.calendar-page) .schedule-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.schedule-item {
+:where(.calendar-page) .schedule-item {
   background-color: var(--bg-card);
   border-radius: 12px;
   padding: 16px;
@@ -188,7 +60,7 @@
   gap: 12px;
 }
 
-.schedule-info {
+:where(.calendar-page) .schedule-info {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -196,7 +68,7 @@
   min-width: 0;
 }
 
-.schedule-top {
+:where(.calendar-page) .schedule-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -204,7 +76,7 @@
   gap: 8px;
 }
 
-.type-badge {
+:where(.calendar-page) .type-badge {
   padding: 3px 8px;
   border-radius: 10px;
   font-size: 11px;
@@ -213,33 +85,33 @@
   flex-shrink: 0;
 }
 
-.type-badge.practice {
+:where(.calendar-page) .type-badge.practice {
   background-color: #3498db;
   color: white;
 }
 
-.type-badge.performance {
+:where(.calendar-page) .type-badge.performance {
   background-color: #e74c3c;
   color: white;
 }
 
-.type-badge.meeting {
+:where(.calendar-page) .type-badge.meeting {
   background-color: #2ecc71;
   color: white;
 }
 
-.type-badge.birthday {
+:where(.calendar-page) .type-badge.birthday {
   background-color: #e91e63;
   color: white;
 }
 
-.schedule-date {
+:where(.calendar-page) .schedule-date {
   font-size: 13px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
-.schedule-time-badge {
+:where(.calendar-page) .schedule-time-badge {
   font-size: 12px;
   color: var(--text-secondary);
   background-color: var(--bg-dark);
@@ -248,36 +120,36 @@
   white-space: nowrap;
 }
 
-.schedule-item h3 {
+:where(.calendar-page) .schedule-item h3 {
   font-size: 1rem;
   margin: 0;
   line-height: 1.3;
 }
 
-.schedule-meta {
+:where(.calendar-page) .schedule-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
   align-items: center;
 }
 
-.schedule-time,
-.schedule-location {
+:where(.calendar-page) .schedule-time,
+:where(.calendar-page) .schedule-location {
   font-size: 13px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
-.schedule-time::before {
+:where(.calendar-page) .schedule-time::before {
   content: "⏰ ";
 }
 
-.schedule-location::before {
+:where(.calendar-page) .schedule-location::before {
   content: "📍 ";
 }
 
 /* Reference Link Button */
-.reference-link-btn {
+:where(.calendar-page) .reference-link-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -293,27 +165,27 @@
   align-self: flex-start;
 }
 
-.reference-link-btn:hover {
+:where(.calendar-page) .reference-link-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 /* RSVP Details */
-.rsvp-details {
+:where(.calendar-page) .rsvp-details {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-top: 8px;
 }
 
-.rsvp-group {
+:where(.calendar-page) .rsvp-group {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   font-size: 12px;
 }
 
-.rsvp-group-label {
+:where(.calendar-page) .rsvp-group-label {
   padding: 2px 8px;
   border-radius: 10px;
   font-weight: 600;
@@ -321,28 +193,28 @@
   flex-shrink: 0;
 }
 
-.rsvp-group.attending .rsvp-group-label {
+:where(.calendar-page) .rsvp-group.attending .rsvp-group-label {
   background-color: rgba(46, 204, 113, 0.2);
   color: #2ecc71;
 }
 
-.rsvp-group.late .rsvp-group-label {
+:where(.calendar-page) .rsvp-group.late .rsvp-group-label {
   background-color: rgba(241, 196, 15, 0.2);
   color: #f1c40f;
 }
 
-.rsvp-group.absent .rsvp-group-label {
+:where(.calendar-page) .rsvp-group.absent .rsvp-group-label {
   background-color: rgba(231, 76, 60, 0.2);
   color: #e74c3c;
 }
 
-.rsvp-group-names {
+:where(.calendar-page) .rsvp-group-names {
   color: var(--text-secondary);
   line-height: 1.4;
 }
 
 /* Attendance Section */
-.attendance-section {
+:where(.calendar-page) .attendance-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -356,7 +228,7 @@
 
 /* 가로 공간이 좁아지면 attendance-section이 아래로 내려감 */
 @media (max-width: 400px) {
-  .attendance-section {
+  :where(.calendar-page) .attendance-section {
     flex: 1 1 100%;
     border-left: none;
     border-top: 1px solid #333;
@@ -365,24 +237,24 @@
   }
 }
 
-.attendance-row {
+:where(.calendar-page) .attendance-row {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.attendance-label {
+:where(.calendar-page) .attendance-label {
   font-size: 13px;
   color: var(--text-secondary);
 }
 
-.attendance-buttons {
+:where(.calendar-page) .attendance-buttons {
   display: flex;
   gap: 6px;
   width: 100%;
 }
 
-.attendance-btn {
+:where(.calendar-page) .attendance-btn {
   flex: 1;
   padding: 10px 4px;
   font-size: 12px;
@@ -393,19 +265,19 @@
   min-width: 0;
 }
 
-.attendance-btn.attending.active {
+:where(.calendar-page) .attendance-btn.attending.active {
   background-color: rgba(46, 204, 113, 0.2);
   border-color: #2ecc71;
   color: #2ecc71;
 }
 
-.attendance-btn.late.active {
+:where(.calendar-page) .attendance-btn.late.active {
   background-color: rgba(241, 196, 15, 0.2);
   border-color: #f1c40f;
   color: #f1c40f;
 }
 
-.attendance-btn.absent.active {
+:where(.calendar-page) .attendance-btn.absent.active {
   background-color: rgba(231, 76, 60, 0.2);
   border-color: #e74c3c;
   color: #e74c3c;

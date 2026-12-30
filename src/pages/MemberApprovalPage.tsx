@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { collection, getDocs, query, where, doc, updateDoc, deleteDoc } from 'firebase/firestore'
+import { Link } from 'react-router-dom'
+import { collection, getDocsFromServer, query, where, doc } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { withId, writeOnline } from '../firebase/queries'
 import { useAuth } from '../context/AuthContext'
 import { User, PART_LABELS } from '../types'
 import './AttendanceManagePage.css' // 레이아웃·부원 카드·버튼 스타일을 그대로 쓴다
@@ -18,12 +20,11 @@ export default function MemberApprovalPage() {
 
   useEffect(() => {
     if (!isManager) return // 가드가 훅 뒤에 있으므로 여기서 막는다
-    getDocs(query(collection(db, 'users'), where('role', '==', 'pending')))
+    getDocsFromServer(query(collection(db, 'users'), where('role', '==', 'pending')))
       .then(snapshot => {
         setPending(
           snapshot.docs
-            // id 를 뒤에 둔다 — 문서 안에 id 필드를 심어 승인·거절 대상을 남의 문서로 바꿔치기할 수 없게
-            .map(d => ({ ...d.data(), id: d.id } as User))
+            .map(d => withId<User>(d))
             .sort((a, b) => text(a.createdAt).localeCompare(text(b.createdAt)))
         )
       })
@@ -41,7 +42,7 @@ export default function MemberApprovalPage() {
     setMessage('')
     try {
       const userRef = doc(db, 'users', user.id)
-      await (approve ? updateDoc(userRef, { role: 'member' }) : deleteDoc(userRef))
+      await writeOnline(tx => (approve ? tx.update(userRef, { role: 'member' }) : tx.delete(userRef)))
       setPending(prev => prev.filter(u => u.id !== user.id))
     } catch (e) {
       console.error(e)
@@ -58,7 +59,7 @@ export default function MemberApprovalPage() {
         <div className="access-denied">
           <h2>접근 권한 없음</h2>
           <p>매니저만 가입을 승인할 수 있습니다.</p>
-          <a href="/" className="btn-primary">홈으로 돌아가기</a>
+          <Link to="/" className="btn-primary">홈으로 돌아가기</Link>
         </div>
       </div>
     )
@@ -67,7 +68,7 @@ export default function MemberApprovalPage() {
   return (
     <div className="attendance-manage-page">
       <header className="page-header">
-        <a href="/" className="back-btn">&larr; 뒤로</a>
+        <Link to="/" className="back-btn">&larr; 뒤로</Link>
         <h1>가입 승인</h1>
       </header>
 
@@ -79,7 +80,7 @@ export default function MemberApprovalPage() {
           {loading ? (
             <p className="loading-text">로딩 중...</p>
           ) : pending.length === 0 ? (
-            <p className="empty-text">승인을 기다리는 가입 신청이 없습니다.</p>
+            !message && <p className="empty-text">승인을 기다리는 가입 신청이 없습니다.</p>
           ) : (
             <div className="member-list">
               {pending.map(user => (

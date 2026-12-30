@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { withId } from '../firebase/queries'
 import { useAuth } from '../context/AuthContext'
+import { addMonths, monthLabel, toMonthStr } from '../month'
+import { MonthSelector } from '../components/MonthCalendar'
 import { ManitoConfig, ManitoAssignment, User, PART_LABELS } from '../types'
 import { MANITO_COLLECTION, manitoAssignmentId } from '../firebase/manito'
 import './ManitoPage.css'
 
-const thisMonth = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-}
-
 export default function ManitoPage() {
   const { currentUser } = useAuth()
-  const [selectedMonth, setSelectedMonth] = useState(thisMonth)
+  const [selectedMonth, setSelectedMonth] = useState(() => toMonthStr(new Date()))
   const [config, setConfig] = useState<ManitoConfig | null>(null)
   const [target, setTarget] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -46,7 +44,7 @@ export default function ManitoPage() {
             const { targetId } = assignSnap.data() as ManitoAssignment
             const userSnap = await getDoc(doc(db, 'users', targetId))
             if (userSnap.exists()) {
-              targetUser = { id: targetId, ...userSnap.data() } as User
+              targetUser = withId<User>(userSnap)
             }
           }
         }
@@ -68,24 +66,13 @@ export default function ManitoPage() {
     }
   }, [currentUser?.id, selectedMonth])
 
-  const changeMonth = (delta: number) => {
-    const [year, month] = selectedMonth.split('-').map(Number)
-    const newDate = new Date(year, month - 1 + delta, 1)
-    setSelectedMonth(`${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`)
-  }
-
-  const formatMonthDisplay = () => {
-    const [year, month] = selectedMonth.split('-')
-    return `${year}년 ${parseInt(month)}월`
-  }
-
   const isParticipant = !!currentUser && !!config?.participantIds?.includes(currentUser.id)
 
   const renderBody = () => {
     if (loading) return <p className="loading-text">로딩 중...</p>
     if (error) return <p className="empty-text">{error}</p>
     if (!config?.drawnAt) return <p className="empty-text">아직 이번 달 마니또 추첨이 진행되지 않았습니다.</p>
-    if (!isParticipant) return <p className="empty-text">{formatMonthDisplay()} 마니또 참가자가 아닙니다.</p>
+    if (!isParticipant) return <p className="empty-text">{monthLabel(selectedMonth)} 마니또 참가자가 아닙니다.</p>
     if (!target) return <p className="empty-text">배정 정보를 찾을 수 없습니다. 매니저에게 문의해 주세요.</p>
 
     return (
@@ -139,11 +126,7 @@ export default function ManitoPage() {
       </header>
 
       <div className="manito-content">
-        <div className="month-selector">
-          <button onClick={() => changeMonth(-1)} className="month-btn">&lt;</button>
-          <span className="month-display">{formatMonthDisplay()}</span>
-          <button onClick={() => changeMonth(1)} className="month-btn">&gt;</button>
-        </div>
+        <MonthSelector month={selectedMonth} onChange={delta => setSelectedMonth(addMonths(selectedMonth, delta))} />
 
         {renderBody()}
 

@@ -4,7 +4,7 @@
   flex-direction: column;
 }
 
-.send-header {
+:where(.send-page) .send-header {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -13,17 +13,17 @@
   border-bottom: 1px solid #333;
 }
 
-.back-btn {
+:where(.send-page) .back-btn {
   color: var(--primary-color);
   text-decoration: none;
   font-size: 1.2rem;
 }
 
-.send-header h1 {
+:where(.send-page) .send-header h1 {
   font-size: 1.2rem;
 }
 
-.send-content {
+:where(.send-page) .send-content {
   flex: 1;
   padding: 20px;
   max-width: 600px;
@@ -31,35 +31,35 @@
   width: 100%;
 }
 
-.send-form {
+:where(.send-page) .send-form {
   background-color: var(--bg-card);
   padding: 24px;
   border-radius: 16px;
 }
 
-.send-form .form-group {
+:where(.send-page) .send-form .form-group {
   margin-bottom: 20px;
 }
 
-.send-form label {
+:where(.send-page) .send-form label {
   display: block;
   margin-bottom: 8px;
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-.send-form textarea {
+:where(.send-page) .send-form textarea {
   resize: vertical;
   min-height: 100px;
 }
 
-.target-options {
+:where(.send-page) .target-options {
   display: flex;
   gap: 16px;
 }
 
-.radio-option,
-.checkbox-option {
+:where(.send-page) .radio-option,
+:where(.send-page) .checkbox-option {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -70,47 +70,47 @@
   transition: background-color 0.2s;
 }
 
-.radio-option:hover,
-.checkbox-option:hover {
+:where(.send-page) .radio-option:hover,
+:where(.send-page) .checkbox-option:hover {
   background-color: #252540;
 }
 
-.radio-option input,
-.checkbox-option input {
+:where(.send-page) .radio-option input,
+:where(.send-page) .checkbox-option input {
   width: auto;
   accent-color: var(--primary-color);
 }
 
-.parts-grid {
+:where(.send-page) .parts-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 
-.result-message {
+:where(.send-page) .result-message {
   padding: 12px 16px;
   border-radius: 8px;
   margin-bottom: 16px;
   text-align: center;
 }
 
-.result-message.success {
+:where(.send-page) .result-message.success {
   background-color: rgba(0, 206, 201, 0.2);
   color: var(--success);
 }
 
-.result-message.error {
+:where(.send-page) .result-message.error {
   background-color: rgba(255, 118, 117, 0.2);
   color: var(--danger);
 }
 
-.send-btn {
+:where(.send-page) .send-btn {
   width: 100%;
   padding: 16px;
   font-size: 1.1rem;
 }
 
-.access-denied {
+:where(.send-page) .access-denied {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -120,12 +120,12 @@
   text-align: center;
 }
 
-.access-denied h2 {
+:where(.send-page) .access-denied h2 {
   color: var(--danger);
   margin-bottom: 8px;
 }
 
-.access-denied p {
+:where(.send-page) .access-denied p {
   color: var(--text-secondary);
   margin-bottom: 24px;
 }

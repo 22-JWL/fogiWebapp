@@ -1,0 +1,134 @@
+/* Month Selector */
+.month-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.month-btn {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+  padding: 0;
+}
+
+.month-display {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Mini Calendar */
+.calendar-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--primary-color);
+  margin-bottom: 8px;
+}
+
+.mini-calendar {
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.calendar-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.calendar-day-name {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 8px 0;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 8px;
+  position: relative;
+}
+
+.calendar-cell.clickable {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.calendar-cell.clickable:hover {
+  background-color: var(--primary-color);
+}
+
+.calendar-cell.selected {
+  background-color: var(--primary-color);
+  color: white;
+  font-weight: 600;
+}
+
+.calendar-cell.empty {
+  background: transparent;
+}
+
+.day-number {
+  margin-bottom: 2px;
+}
+
+.day-dots {
+  display: flex;
+  gap: 2px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dot.practice {
+  background-color: #3498db;
+}
+
+.dot.performance {
+  background-color: #e74c3c;
+}
+
+.dot.meeting {
+  background-color: #2ecc71;
+}
+
+.dot.birthday {
+  background-color: #e91e63;
+}
+
+/* Legend */
+.calendar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.calendar-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}

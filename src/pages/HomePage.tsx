@@ -1,23 +1,20 @@
 import { useEffect, useState } from 'react'
-import { collection, getDocs, query, orderBy, limit, where } from 'firebase/firestore'
+import { Link } from 'react-router-dom'
+import { collection, query, orderBy, limit, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
 import { useAuth } from '../context/AuthContext'
 import {
-  setupForegroundMessageListener,
+  PUSH_RECEIVED_EVENT,
   requestNotificationPermission,
   isDeviceRegistered,
   disableDeviceNotifications
 } from '../firebase/fcm'
+import { getDocsOrFail, withId } from '../firebase/queries'
 import { Schedule, SCHEDULE_TYPE_LABELS, PART_LABELS } from '../types'
 import HeroBanner from '../components/HeroBanner'
 import ConcertPoster from '../components/ConcertPoster'
 import Footer from '../components/Footer'
 import './HomePage.css'
-
-interface ToastMessage {
-  title: string
-  body: string
-}
 
 // interface Notification {
 //   id: string
@@ -28,10 +25,10 @@ interface ToastMessage {
 
 export default function HomePage() {
   const { currentUser } = useAuth()
-  const [toast, setToast] = useState<ToastMessage | null>(null)
   const [upcomingSchedules, setUpcomingSchedules] = useState<Schedule[]>([])
   // const [recentNotifications, setRecentNotifications] = useState<Notification[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [hasToken, setHasToken] = useState(false)
   const [isRegistering, setIsRegistering] = useState(false)
 
@@ -41,33 +38,19 @@ export default function HomePage() {
     loadDashboardData()
     checkNotificationToken()
 
-    // 포그라운드 메시지 리스너 설정
-    let unsubscribe: (() => void) | undefined
-    let toastTimer: ReturnType<typeof setTimeout> | undefined
-    let cancelled = false
-    setupForegroundMessageListener((payload) => {
-      setToast(payload)
-      clearTimeout(toastTimer)
-      toastTimer = setTimeout(() => setToast(null), 5000)
-      // 새 알림이 오면 데이터 새로고침
-      loadDashboardData()
-    }).then((unsub) => {
-      // 등록이 끝나기 전에 언마운트되면 즉시 해제한다
-      if (cancelled) unsub?.()
-      else unsubscribe = unsub
-    })
-
-    return () => {
-      cancelled = true
-      unsubscribe?.()
-      clearTimeout(toastTimer)
-    }
+    // 새 알림이 오면 데이터 새로고침 (알림 자체는 NotificationToast 가 띄운다)
+    window.addEventListener(PUSH_RECEIVED_EVENT, loadDashboardData)
+    return () => window.removeEventListener(PUSH_RECEIVED_EVENT, loadDashboardData)
   }, [currentUser])
 
   const checkNotificationToken = async () => {
     if (!currentUser) return
     // 계정에 토큰이 있는지가 아니라 '이 기기'가 등록돼 있는지를 종 아이콘에 반영한다
-    setHasToken(await isDeviceRegistered(currentUser.id))
+    try {
+      setHasToken(await isDeviceRegistered(currentUser.id))
+    } catch (error) {
+      console.error('알림 등록 상태 확인 실패:', error)
+    }
   }
 
   const handleEnableNotifications = async () => {
@@ -77,9 +60,12 @@ export default function HomePage() {
       const token = await requestNotificationPermission(currentUser.id)
       if (token) {
         setHasToken(true)
+      } else {
+        alert('알림이 켜지지 않았습니다. 브라우저의 알림 권한을 확인한 뒤 다시 시도해 주세요.')
       }
     } catch (error) {
       console.error('알림 등록 실패:', error)
+      alert(error instanceof Error ? error.message : '알림 등록에 실패했습니다.')
     } finally {
       setIsRegistering(false)
     }
@@ -94,6 +80,7 @@ export default function HomePage() {
       setHasToken(false)
     } catch (error) {
       console.error('알림 해제 실패:', error)
+      alert('알림을 끄지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.')
     } finally {
       setIsRegistering(false)
     }
@@ -101,12 +88,13 @@ export default function HomePage() {
 
   const loadDashboardData = async () => {
     setIsLoading(true)
+    setLoadFailed(false)
     try {
       // 오늘 이후의 일정 가져오기 (최대 2개)
       // Firestore에서 date로 정렬 후, 클라이언트에서 startTime으로 추가 정렬
       // toISOString 은 UTC 기준이라 한국 시간 00:00~08:59 에는 어제 날짜가 된다
       const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
-      const schedulesSnap = await getDocs(
+      const schedulesSnap = await getDocsOrFail(
         query(
           collection(db, 'schedules'),
           where('date', '>=', today),
@@ -114,10 +102,7 @@ export default function HomePage() {
           limit(10) // 여유있게 가져온 후 클라이언트에서 정렬
         )
       )
-      const schedules: Schedule[] = []
-      schedulesSnap.forEach((doc) => {
-        schedules.push({ id: doc.id, ...doc.data() } as Schedule)
-      })
+      const schedules = schedulesSnap.docs.map((d) => withId<Schedule>(d))
       // 클라이언트 측 정렬: date → startTime 순
       schedules.sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date)
@@ -146,6 +131,7 @@ export default function HomePage() {
       // setRecentNotifications(notifications)
     } catch (error) {
       console.error('대시보드 데이터 로드 실패:', error)
+      setLoadFailed(true)
     } finally {
       setIsLoading(false)
     }
@@ -207,9 +193,11 @@ export default function HomePage() {
             <section className="upcoming-section card">
               <div className="section-header">
                 <h2>다가오는 일정</h2>
-                <a href="/calendar" className="see-all">전체보기</a>
+                <Link to="/calendar" className="see-all">전체보기</Link>
               </div>
-              {upcomingSchedules.length > 0 ? (
+              {loadFailed ? (
+                <p className="empty-message">일정을 불러오지 못했습니다. 연결을 확인해 주세요.</p>
+              ) : upcomingSchedules.length > 0 ? (
                 <div className="schedule-list">
                   {upcomingSchedules.map((schedule) => (
                     <div key={schedule.id} className="schedule-item">
@@ -287,13 +275,6 @@ export default function HomePage() {
       </main>
 
       <Footer />
-
-      {toast && (
-        <div className="toast">
-          <strong>{toast.title}</strong>
-          <p>{toast.body}</p>
-        </div>
-      )}
     </div>
   )
 }
