@@ -42,11 +42,14 @@ service cloud.firestore {
         && request.resource.data.birthday is string
         && request.resource.data.createdAt is string;
 
-      // 수정: 승인된 본인이 fcmTokens, name 등 수정 가능 (단 role은 제외 — 스스로 승인하거나 매니저가 될 수 없다)
+      // 수정: 승인된 본인은 이름과 알림 토큰 필드만 수정 가능
+      // (role 은 스스로 승인하거나 매니저가 되는 길이고, 임의의 id 필드는 매니저 화면에서 남의 출석을 바꾸는 길이다)
       // fcmTokens 는 기기 20대까지 (한 계정이 수백 개를 넣으면 500개 발송 상한을 넘겨 전체 알림이 실패한다)
       // 역할(role) 변경은 매니저만 가능 (가입 승인 = pending → member)
       allow update: if (isOwner(userId) && resource.data.role in ['member', 'manager'] &&
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name', 'fcmTokens', 'fcmToken', 'tokenUpdatedAt', 'tokenPlatform', 'tokenIsStandalone']) &&
+          request.resource.data.name is string &&
           request.resource.data.get('fcmTokens', []) is list &&
           request.resource.data.get('fcmTokens', []).size() <= 20) ||
         (isManager() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']));
@@ -57,7 +60,7 @@ service cloud.firestore {
 
     // 알림 컬렉션
     match /notifications/{notificationId} {
-      // 읽기: 매니저만 (문서에 발송 대상 FCM 토큰 전량이 들어 있다)
+      // 읽기: 매니저만 (예전 문서에는 발송 대상 FCM 토큰 전량이 들어 있다)
       allow read: if isManager();
 
       // 생성: 매니저만
@@ -82,7 +85,11 @@ service cloud.firestore {
       allow read: if isMember();
 
       // 생성/수정/삭제: 매니저만
-      allow create, update, delete: if isManager();
+      // 오프라인에서 체크한 출석은 나중에 전송되므로, 그사이 다른 매니저가 고친 더 새로운 기록은 덮어쓸 수 없다
+      // (덮어쓰기만 막는다. 출석 취소와, 취소된 기록을 다시 만드는 것은 시각을 확인하지 않는다)
+      allow create, delete: if isManager();
+      allow update: if isManager()
+        && request.resource.data.updatedAt >= resource.data.get('updatedAt', '');
     }
 
     // 마니또 컬렉션

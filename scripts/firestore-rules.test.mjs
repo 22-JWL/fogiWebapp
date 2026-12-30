@@ -6,7 +6,7 @@
 //     firebase emulators:exec --project demo-fogi --only firestore "node scripts/firestore-rules.test.mjs"
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, arrayUnion, arrayRemove, collection, getDocs, query, where } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, arrayUnion, arrayRemove, collection, getDocs, query, where, runTransaction } from 'firebase/firestore'
 
 const testEnv = await initializeTestEnvironment({
   projectId: 'demo-fogi',
@@ -79,6 +79,12 @@ await check('매니저가 manito 컬렉션 전체 list → 허용', () => assert
 await check('부원이 본인 role을 manager로 변경 → 차단', () => assertFails(updateDoc(doc(alice, 'users', A), { role: 'manager' })))
 await check('부원이 role 포함 setDoc merge → 차단', () => assertFails(setDoc(doc(alice, 'users', A), { role: 'manager' }, { merge: true })))
 await check('부원이 본인 name 변경 → 허용', () => assertSucceeds(updateDoc(doc(alice, 'users', A), { name: '앨리스2' })))
+await check('부원이 본인 문서에 id 필드를 심기 → 차단 (남의 출석을 바꾸는 경로)', () => assertFails(updateDoc(doc(alice, 'users', A), { id: B })))
+await check('부원이 본인 name 을 문자열이 아닌 값으로 변경 → 차단', () => assertFails(updateDoc(doc(alice, 'users', A), { name: { x: 1 } })))
+await check('부원이 본인 name 삭제 → 차단 (부원 명단에서 빠진다)', () => assertFails(updateDoc(doc(alice, 'users', A), { name: deleteField() })))
+await check('부원이 본인 birthday 변경 → 차단', () => assertFails(updateDoc(doc(alice, 'users', A), { birthday: '2000-01-01' })))
+await check('부원이 알림을 켤 때 쓰는 필드 전체 → 허용', () => assertSucceeds(setDoc(doc(alice, 'users', A),
+  { fcmTokens: arrayUnion('tokFull'), tokenUpdatedAt: 'x', tokenPlatform: 'ios', tokenIsStandalone: true }, { merge: true })))
 await check('부원이 fcmToken setDoc merge → 허용', () => assertSucceeds(setDoc(doc(alice, 'users', A), { fcmToken: 'tok', tokenUpdatedAt: 'x' }, { merge: true })))
 await check('부원이 fcmToken deleteField → 허용', () => assertSucceeds(updateDoc(doc(alice, 'users', A), { fcmToken: deleteField() })))
 await check('매니저가 타인 role 변경 → 허용', () => assertSucceeds(updateDoc(doc(mgr, 'users', B), { role: 'manager' })))
@@ -125,6 +131,12 @@ await check('부원이 정상 rsvp 작성 → 허용', () => assertSucceeds(setD
 await check('부원이 자기 rsvp 수정 → 허용', () => assertSucceeds(setDoc(doc(alice, 'rsvps', `sch1_${A}`),
   { scheduleId: 'sch1', userId: A, status: 'late', updatedAt: 'y' })))
 await check('부원이 notifications 열람 → 차단', () => assertFails(getDocs(collection(alice, 'notifications'))))
+await check('부원이 notifications 생성 → 차단', () => assertFails(setDoc(doc(alice, 'notifications', 'n2'), { title: 'x', body: 'x', status: 'pending' })))
+await check('매니저가 notifications 를 트랜잭션으로 생성 → 허용 (requestPush)', () => assertSucceeds(runTransaction(mgr, async tx => {
+  tx.set(doc(mgr, 'notifications', 'n3'), { title: 'x', body: 'x', targetType: 'all', targetParts: null, status: 'pending' })
+})))
+await check('부원이 여러 일정의 rsvps 를 in 으로 조회 → 허용 (캘린더가 쓰는 쿼리)', () =>
+  assertSucceeds(getDocs(query(collection(alice, 'rsvps'), where('scheduleId', 'in', ['sch1', 'sch2'])))))
 await check('매니저가 notifications 열람 → 허용', () => assertSucceeds(getDocs(collection(mgr, 'notifications'))))
 
 // 가입 승인 게이팅 (승인 전 pending 계정과 users 문서가 없는 계정은 부원 데이터를 볼 수 없다)
@@ -165,6 +177,10 @@ await check('부원이 fcmTokens 를 배열이 아닌 값으로 → 차단', () 
 
 // 일정 삭제 시 딸린 기록 정리 (매니저가 일괄 삭제한다)
 await check('매니저가 남의 rsvp 삭제 → 허용', () => assertSucceeds(deleteDoc(doc(mgr, 'rsvps', `sch1_${A}`))))
+await check('매니저가 출석 수정 → 허용', () => assertSucceeds(setDoc(doc(mgr, 'attendances', `sch1_${A}`),
+  { scheduleId: 'sch1', userId: A, status: 'late', updatedAt: '2026-08-10T10:00:00.000Z' })))
+await check('오프라인에 보관됐던 오래된 출석이 더 새로운 기록을 덮어쓰기 → 차단', () => assertFails(setDoc(doc(mgr, 'attendances', `sch1_${A}`),
+  { scheduleId: 'sch1', userId: A, status: 'absent', updatedAt: '2026-08-10T09:00:00.000Z' })))
 await check('매니저가 출석 기록 삭제 → 허용', () => assertSucceeds(deleteDoc(doc(mgr, 'attendances', `sch1_${A}`))))
 await check('매니저가 일정 삭제 → 허용', () => assertSucceeds(deleteDoc(doc(mgr, 'schedules', 'sch1'))))
 await check('부원이 남의 rsvp 삭제 → 여전히 차단', () => assertFails(deleteDoc(doc(alice, 'rsvps', `sch1_${B}`))))
