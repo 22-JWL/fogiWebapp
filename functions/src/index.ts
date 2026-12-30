@@ -20,7 +20,8 @@ const messaging = getMessaging()
 interface NotificationDoc {
   title: string
   body: string
-  tokens: string[]
+  targetType?: 'all' | 'parts'
+  targetParts?: string[] | null
   status: string
   createdBy: string
   createdAt: string
@@ -65,7 +66,7 @@ const DEAD_TOKEN_CODES = [
 // Firestore 'in' / 'array-contains-any' 필터 값 개수 상한
 const IN_QUERY_LIMIT = 30
 
-// 미리 알림으로 지정할 수 있는 최대 일수. ScheduleManagePage 의 '일 전' 입력 상한과 반드시 같아야 한다.
+// 미리 알림으로 지정할 수 있는 최대 일수. ScheduleForm 의 '일 전' 입력 상한과 반드시 같아야 한다.
 const MAX_REMINDER_DAYS = 30
 
 const SCHEDULE_TYPE_LABELS: Record<string, string> = {
@@ -84,13 +85,15 @@ function userTokens(user: { fcmToken?: unknown; fcmTokens?: unknown }): string[]
   )
 }
 
-// 자동 알림(리마인더·생일) 수신 토큰: 승인 대기(pending) 계정은 빼고, 사용자 간 중복도 없앤다.
+// 모든 알림(공지·일정·리마인더·생일)의 수신 토큰: 승인 대기(pending) 계정은 빼고, 사용자 간 중복도 없앤다.
+// parts 를 주면 그 파트의 부원만 받는다.
 // ponytail: 합계가 500개를 넘으면 sendEachForMulticast 가 통째로 실패한다. 그 규모가 되면 500개씩 나눠 보낼 것.
-function recipientTokens(usersSnapshot: FirebaseFirestore.QuerySnapshot): string[] {
+function recipientTokens(usersSnapshot: FirebaseFirestore.QuerySnapshot, parts?: string[]): string[] {
   const tokens = new Set<string>()
   usersSnapshot.forEach((userDoc) => {
     const user = userDoc.data()
     if (user.role === 'pending') return
+    if (parts && !parts.includes(user.part)) return
     userTokens(user).forEach((token) => tokens.add(token))
   })
   return [...tokens]
@@ -111,8 +114,6 @@ export const sendPushNotification = onDocumentCreated(
 
     const notification = snap.data() as NotificationDoc
     const { title, body } = notification
-    // 같은 토큰이 두 번 들어 있으면 같은 기기에 알림이 두 번 간다
-    const tokens = Array.isArray(notification.tokens) ? [...new Set(notification.tokens)] : []
 
     // onDocumentCreated 는 최소 1회 전달이라 중복 실행될 수 있다.
     // status 를 선점해 같은 알림이 두 번 나가는 것을 막는다.
@@ -127,13 +128,16 @@ export const sendPushNotification = onDocumentCreated(
       return
     }
 
-    if (!tokens || tokens.length === 0) {
-      console.log('발송할 토큰이 없습니다.')
-      await snap.ref.update({ status: 'no_tokens' })
-      return
-    }
-
     try {
+      // 받을 사람은 여기서만 정한다 (구버전 앱이 문서에 넣어 보내는 tokens 는 쓰지 않는다)
+      const parts = notification.targetType === 'parts' ? notification.targetParts ?? [] : undefined
+      const tokens = recipientTokens(await db.collection('users').get(), parts)
+      if (tokens.length === 0) {
+        console.log('발송할 토큰이 없습니다.')
+        await snap.ref.update({ status: 'no_tokens' })
+        return
+      }
+
       // 멀티캐스트 메시지 발송
       const message = {
         notification: {
