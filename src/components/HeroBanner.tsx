@@ -20,7 +20,7 @@ const bannerItems: BannerItem[] = [
     id: 1,
     title: 'Dizzying F.O.G.I.',
     subtitle: '심한 화음 고품질의 락.',
-    backgroundColor: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    backgroundColor: 'linear-gradient(135deg, #5a67d8 0%, #764ba2 100%)',
     accentColor: '#a78bfa'
   },
   // {
@@ -73,7 +73,7 @@ const bannerItems: BannerItem[] = [
     id: 6,
     title: '정기 공연 준비 중',
     subtitle: '최고의 무대를 위해 달려갑니다',
-    backgroundColor: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+    backgroundColor: 'linear-gradient(135deg, #1d6fb8 0%, #0e7490 100%)',
     accentColor: '#00f2fe'
   }
 ]
@@ -105,10 +105,12 @@ export default function HeroBanner() {
                   : item.backgroundColor
               }}
             >
-              <div className="hero-content">
-                <h2 className="hero-title">{item.title}</h2>
-                <p className="hero-subtitle">{item.subtitle}</p>
-              </div>
+              {item.title && (
+                <div className="hero-content">
+                  <h2 className="hero-title">{item.title}</h2>
+                  <p className="hero-subtitle">{item.subtitle}</p>
+                </div>
+              )}
               <div
                 className="hero-decoration"
                 style={{ borderColor: item.accentColor }}

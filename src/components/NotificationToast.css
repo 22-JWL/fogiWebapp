@@ -1,37 +1,32 @@
+/* 유리(배경·블러·테두리)는 index.css 에 있다 */
 .toast {
   position: fixed;
-  bottom: 90px;
-  left: 20px;
-  right: 20px;
-  max-width: 400px;
-  margin: 0 auto;
-  background-color: var(--primary-color);
-  color: white;
-  padding: 16px 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  animation: slideUp 0.3s ease;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-bottom) + var(--nav-h) + 12px);
   z-index: 1000;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border-radius: var(--r-card);
+  animation: slideUp 0.25s ease-out;
 }
 
 .toast strong {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  font-size: 15px;
 }
 
 .toast p {
   font-size: 14px;
-  opacity: 0.9;
-  margin: 0;
+  line-height: 1.4;
+  color: var(--text-secondary);
 }
 
 @keyframes slideUp {
   from {
-    transform: translateY(100%);
+    transform: translateY(16px);
     opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }

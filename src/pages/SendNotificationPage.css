@@ -4,48 +4,20 @@
   flex-direction: column;
 }
 
-:where(.send-page) .send-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid #333;
-}
-
-:where(.send-page) .back-btn {
-  color: var(--primary-color);
-  text-decoration: none;
-  font-size: 1.2rem;
-}
-
-:where(.send-page) .send-header h1 {
-  font-size: 1.2rem;
-}
-
 :where(.send-page) .send-content {
   flex: 1;
-  padding: 20px;
+  padding: 16px;
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
 }
 
 :where(.send-page) .send-form {
-  background-color: var(--bg-card);
-  padding: 24px;
-  border-radius: 16px;
+  padding: 14px;
 }
 
 :where(.send-page) .send-form .form-group {
   margin-bottom: 20px;
-}
-
-:where(.send-page) .send-form label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: var(--text-secondary);
 }
 
 :where(.send-page) .send-form textarea {
@@ -55,30 +27,8 @@
 
 :where(.send-page) .target-options {
   display: flex;
-  gap: 16px;
-}
-
-:where(.send-page) .radio-option,
-:where(.send-page) .checkbox-option {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  cursor: pointer;
-  padding: 8px 12px;
-  background-color: var(--bg-dark);
-  border-radius: 8px;
-  transition: background-color 0.2s;
-}
-
-:where(.send-page) .radio-option:hover,
-:where(.send-page) .checkbox-option:hover {
-  background-color: #252540;
-}
-
-:where(.send-page) .radio-option input,
-:where(.send-page) .checkbox-option input {
-  width: auto;
-  accent-color: var(--primary-color);
+  flex-wrap: wrap;
 }
 
 :where(.send-page) .parts-grid {
@@ -89,25 +39,23 @@
 
 :where(.send-page) .result-message {
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--r-inner);
   margin-bottom: 16px;
   text-align: center;
 }
 
 :where(.send-page) .result-message.success {
-  background-color: rgba(0, 206, 201, 0.2);
+  background-color: rgba(91, 227, 160, 0.12);
   color: var(--success);
 }
 
 :where(.send-page) .result-message.error {
-  background-color: rgba(255, 118, 117, 0.2);
+  background-color: rgba(255, 165, 160, 0.12);
   color: var(--danger);
 }
 
 :where(.send-page) .send-btn {
   width: 100%;
-  padding: 16px;
-  font-size: 1.1rem;
 }
 
 :where(.send-page) .access-denied {
@@ -128,4 +76,20 @@
 :where(.send-page) .access-denied p {
   color: var(--text-secondary);
   margin-bottom: 24px;
+}
+
+/* 바로 아래 라벨만: 대상·파트 선택 칸도 label 이다 */
+:where(.send-page) .form-group > label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+:where(.send-page) .target-options .radio-option {
+  flex: 1 1 auto;
+}
+
+:where(.send-page) .parts-grid .checkbox-option {
+  overflow-wrap: anywhere;
 }

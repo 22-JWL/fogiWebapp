@@ -2,44 +2,37 @@
   min-height: 100vh;
 }
 
-:where(.stats-page) .stats-header {
-  padding: 16px 20px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid #333;
-}
-
-:where(.stats-page) .stats-header h1 {
-  font-size: 1.25rem;
-  color: var(--text-primary);
-  margin: 0;
-}
-
+/* 고른 칸은 중립색: 보라는 출석률 고리와 받은 배지에 남겨 둔다 */
 :where(.stats-page) .view-toggle {
   display: flex;
-  gap: 8px;
-  padding: 16px 20px;
+  gap: 4px;
+  padding: 4px;
+  width: calc(100% - 32px);
+  max-width: 568px;
+  margin: 16px auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-pill);
+  background-color: var(--surface);
 }
 
 :where(.stats-page) .toggle-btn {
   flex: 1;
-  padding: 12px;
-  border: 1px solid #333;
-  background-color: var(--bg-card);
+  padding: 0 12px;
+  background-color: transparent;
   color: var(--text-secondary);
-  border-radius: 8px;
   font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
+  min-height: 44px;
 }
 
 :where(.stats-page) .toggle-btn.active {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-  color: white;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
 }
 
 :where(.stats-page) .stats-content {
-  padding: 0 20px 20px;
+  padding: 0 16px 16px;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 :where(.stats-page) .stats-summary {
@@ -76,7 +69,7 @@
 :where(.stats-page) .rate-number {
   font-size: 2.5rem;
   font-weight: bold;
-  color: var(--primary-color);
+  color: var(--accent);
 }
 
 :where(.stats-page) .rate-percent {
@@ -94,7 +87,7 @@
 :where(.stats-page) .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 8px;
   margin-top: 24px;
 }
 
@@ -102,9 +95,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px;
-  background-color: var(--bg-dark);
-  border-radius: 12px;
+  padding: 14px 8px;
+  background-color: var(--well);
+  border-radius: var(--r-inner);
 }
 
 :where(.stats-page) .stat-value {
@@ -162,7 +155,7 @@
   height: 120px;
   display: flex;
   flex-direction: column-reverse;
-  background-color: var(--bg-dark);
+  background-color: var(--well);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -181,11 +174,11 @@
 }
 
 :where(.stats-page) .bar.absent {
-  background-color: var(--danger);
+  background-color: var(--danger-fill);
 }
 
 :where(.stats-page) .bar.empty {
-  background-color: #333;
+  background-color: var(--control);
 }
 
 :where(.stats-page) .month-label {
@@ -226,7 +219,7 @@
 }
 
 :where(.stats-page) .legend-item.absent::before {
-  background-color: var(--danger);
+  background-color: var(--danger-fill);
 }
 
 /* 전체 통계 테이블 */
@@ -252,15 +245,15 @@
 }
 
 :where(.stats-page) .table-header {
-  background-color: var(--bg-dark);
-  border-radius: 8px;
+  background-color: var(--well);
+  border-radius: var(--r-inner);
   font-size: 12px;
   color: var(--text-secondary);
 }
 
 :where(.stats-page) .table-row {
-  background-color: var(--bg-dark);
-  border-radius: 8px;
+  background-color: var(--well);
+  border-radius: var(--r-inner);
 }
 
 :where(.stats-page) .col-name {
@@ -302,17 +295,17 @@
 }
 
 :where(.stats-page) .rate-badge.good {
-  background-color: rgba(0, 206, 201, 0.2);
+  background-color: rgba(91, 227, 160, 0.12);
   color: var(--success);
 }
 
 :where(.stats-page) .rate-badge.normal {
-  background-color: rgba(253, 203, 110, 0.2);
+  background-color: rgba(255, 200, 87, 0.12);
   color: var(--warning);
 }
 
 :where(.stats-page) .rate-badge.bad {
-  background-color: rgba(255, 118, 117, 0.2);
+  background-color: rgba(255, 165, 160, 0.12);
   color: var(--danger);
 }
 
@@ -341,14 +334,14 @@
 .stats-page .badges-count {
   font-size: 13px;
   font-weight: 600;
-  color: var(--primary-color);
+  color: var(--accent);
 }
 
 .stats-page .streak-banner {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, rgba(108, 92, 231, 0.35), rgba(253, 203, 110, 0.18));
+  background: rgba(108, 92, 231, 0.3);
   border-radius: 12px;
   padding: 14px 16px;
   margin-bottom: 20px;
@@ -402,9 +395,9 @@
   align-items: center;
   gap: 3px;
   padding: 10px 4px;
-  border-radius: 10px;
-  border: 1px solid #333;
-  background-color: rgba(255, 255, 255, 0.02);
+  border-radius: var(--r-inner);
+  border: 1px solid var(--hairline);
+  background-color: transparent;
   text-align: center;
 }
 
@@ -419,17 +412,17 @@
 }
 
 .stats-page .badge-progress {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-secondary);
 }
 
 .stats-page .badge.earned {
-  border-color: var(--primary-color);
-  background-color: rgba(108, 92, 231, 0.14);
+  border-color: var(--accent);
+  background-color: rgba(108, 92, 231, 0.2);
 }
 
 .stats-page .badge.earned .badge-progress {
-  color: var(--primary-color);
+  color: var(--accent);
 }
 
 /* 미획득 배지는 실루엣으로 — 무엇이 남았는지는 보이되 딴 것과 확실히 구분된다 */
@@ -448,4 +441,13 @@
   color: var(--text-secondary);
   text-align: center;
   margin-top: 4px;
+}
+
+:where(.stats-page) .stats-header + .stats-content {
+  padding-top: 16px;
+}
+
+/* 색을 구분하기 어려워도 막대의 경계가 보인다 */
+:where(.stats-page) .bar + .bar {
+  box-shadow: inset 0 -2px 0 var(--bg-dark);
 }

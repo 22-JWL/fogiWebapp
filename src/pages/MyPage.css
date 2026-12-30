@@ -2,20 +2,8 @@
   min-height: 100vh;
 }
 
-:where(.mypage) .mypage-header {
-  padding: 16px 20px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid #333;
-}
-
-:where(.mypage) .mypage-header h1 {
-  font-size: 1.25rem;
-  color: var(--text-primary);
-  margin: 0;
-}
-
 :where(.mypage) .mypage-content {
-  padding: 20px;
+  padding: 16px;
   max-width: 600px;
   margin: 0 auto;
 }
@@ -64,16 +52,17 @@
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
+  font-weight: 600;
 }
 
 :where(.mypage) .profile-role.manager {
-  background-color: var(--primary-color);
-  color: white;
+  background-color: rgba(196, 186, 255, 0.12);
+  color: var(--accent);
 }
 
 :where(.mypage) .profile-role.member {
-  background-color: #333;
-  color: var(--text-secondary);
+  background-color: var(--control);
+  color: var(--text-primary);
 }
 
 /* 설정 섹션 */
@@ -88,11 +77,10 @@
 }
 
 :where(.mypage) .ios-guide {
-  background-color: #2a2a4a;
+  background-color: var(--well);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--r-inner);
   margin-bottom: 16px;
-  border-left: 3px solid var(--primary-color);
 }
 
 :where(.mypage) .ios-guide p {
@@ -104,17 +92,18 @@
 :where(.mypage) .ios-guide .icon-share {
   display: inline-block;
   padding: 2px 6px;
-  background-color: #3a3a5a;
+  background-color: var(--control);
   border-radius: 4px;
   font-size: 11px;
 }
 
 :where(.mypage) .error-message {
-  background-color: rgba(220, 53, 69, 0.15);
+  background-color: rgba(255, 165, 160, 0.12);
   border: 1px solid var(--danger);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--r-inner);
   margin-bottom: 16px;
+  border-color: rgba(255, 165, 160, 0.6);
 }
 
 :where(.mypage) .error-message p {
@@ -128,6 +117,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 0;
+  gap: 12px;
 }
 
 :where(.mypage) .setting-info {
@@ -154,43 +144,34 @@
 }
 
 :where(.mypage) .setting-status.enabled {
-  background-color: rgba(0, 206, 201, 0.2);
+  background-color: rgba(91, 227, 160, 0.12);
   color: var(--success);
 }
 
 :where(.mypage) .setting-status.disabled {
-  background-color: rgba(255, 118, 117, 0.2);
+  background-color: rgba(255, 165, 160, 0.12);
   color: var(--danger);
 }
 
 :where(.mypage) .btn-small {
-  padding: 8px 16px;
-  font-size: 13px;
   background-color: var(--primary-color);
   color: white;
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  flex-shrink: 0;
 }
 
-:where(.mypage) .btn-small:hover {
+:where(.mypage) .btn-small:hover:not(:disabled) {
   background-color: var(--primary-dark);
-}
-
-:where(.mypage) .btn-small:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* 매니저 메뉴 */
 :where(.mypage) .menu-link {
   display: flex;
   align-items: center;
-  padding: 14px 0;
+  padding: 0;
   text-decoration: none;
   color: var(--text-primary);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--hairline);
+  min-height: 50px;
 }
 
 :where(.mypage) .menu-link:last-child {
@@ -212,40 +193,35 @@
   color: var(--text-secondary);
 }
 
-/* 계정 섹션 */
+/* 긴 이메일이 화면을 옆으로 밀지 않게 줄을 바꾼다 */
 :where(.mypage) .account-info {
   display: flex;
   justify-content: space-between;
   padding: 12px 0;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--hairline);
   margin-bottom: 16px;
+  gap: 12px;
 }
 
 :where(.mypage) .account-label {
   color: var(--text-secondary);
   font-size: 14px;
+  flex-shrink: 0;
 }
 
 :where(.mypage) .account-value {
   color: var(--text-primary);
   font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 :where(.mypage) .btn-logout {
   width: 100%;
-  padding: 14px;
-  background-color: transparent;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  border-radius: 8px;
+  padding: 0;
   font-size: 15px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-:where(.mypage) .btn-logout:hover {
-  background-color: var(--danger);
-  color: white;
+  min-height: 50px;
 }
 
 /* 푸터 */

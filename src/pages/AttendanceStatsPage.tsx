@@ -259,7 +259,7 @@ export default function AttendanceStatsPage() {
                   cy="50"
                   r="45"
                   fill="none"
-                  stroke="#333"
+                  stroke="var(--hairline)"
                   strokeWidth="8"
                 />
                 <circle
@@ -267,7 +267,7 @@ export default function AttendanceStatsPage() {
                   cy="50"
                   r="45"
                   fill="none"
-                  stroke="var(--primary-color)"
+                  stroke="var(--accent)"
                   strokeWidth="8"
                   strokeDasharray={`${myStats.rate * 2.83} 283`}
                   strokeLinecap="round"

@@ -85,7 +85,7 @@ export default function ConcertPoster() {
       {selectedPoster && (
         <div className="image-modal" onClick={closeModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={closeModal}>×</button>
+            <button className="modal-close" onClick={closeModal} aria-label="닫기">×</button>
             <img src={selectedPoster.backgroundImage} alt={selectedPoster.title} />
             <div className="modal-info">
               <h3 className="modal-title">{selectedPoster.title}</h3>

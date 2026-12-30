@@ -1,3 +1,4 @@
+/* main.tsx 에서 마지막에 불러온다: 우선순위가 같으면 페이지 CSS 보다 이 파일이 이긴다 */
 * {
   margin: 0;
   padding: 0;
@@ -5,25 +6,82 @@
 }
 
 :root {
+  color-scheme: dark;
+
+  /* 브랜드. primary 는 흰 글자를 얹는 채움 전용, 글자·아이콘·테두리는 accent */
   --primary-color: #6c5ce7;
   --primary-dark: #5541d7;
-  --bg-dark: #1a1a2e;
-  --bg-card: #16213e;
+  --accent: #c4baff;
+
+  /* 불투명. bg-dark 는 페이지 색이며 index.html·vite.config.ts 의 테마색과 같아야 한다 */
+  --bg-dark: #12101f;
+  --bg-card: #2a2545;  /* 글자가 아래로 지나가거나 펼쳐지는 면: select, 저장 안내 */
+  --bg-sheet: #1b1730; /* 포스터 창, 블러를 못 쓸 때의 유리 */
+
+  /* 내용 층: 블러 없는 반투명 면 */
+  --surface: rgba(255, 255, 255, 0.07); /* 카드 */
+  --well: rgba(10, 8, 20, 0.3);         /* 카드 안쪽에 파인 면: 입력칸, 행, 통계 칸 */
+  --control: rgba(255, 255, 255, 0.08); /* 누를 수 있는 중립 버튼 */
+  --hairline: rgba(255, 255, 255, 0.1);
+  --field-line: rgba(255, 255, 255, 0.42);
+
+  /* 조작 층: 유리. 아래 @supports 안에서만 비친다 */
+  --glass: var(--bg-sheet);
+  --glass-thick: var(--bg-sheet);
+  --glass-header: rgba(18, 16, 31, 0.94); /* 페이지 색. 상단 막대 */
+
   --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --success: #00cec9;
-  --warning: #fdcb6e;
-  --danger: #ff7675;
+  --text-secondary: #cbc8dc;
+
+  /* 상태·일정 유형 (글자용). danger-fill 은 점·막대·선택된 버튼용 */
+  --success: #5be3a0;
+  --warning: #ffc857;
+  --danger: #ffa5a0;
+  --danger-fill: #ff6961;
+  --practice: #8cc8ff;
+  --birthday: #ffa3e4;
+
+  /* 모서리: 바깥 26 - 안쪽 여백 14 = 12 */
+  --r-card: 26px;
+  --r-inner: 12px;
+  --r-pill: 999px;
+
+  /* 떠 있는 막대의 자리 */
+  --header-h: 60px;
+  --nav-h: 60px;
+  --nav-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root {
+    /* 흰 사진 위에서도 이 농도만으로 라벨이 4.5:1 을 넘는다. 낮추지 말 것 */
+    --glass: rgba(46, 41, 78, 0.74);
+    --glass-thick: rgba(46, 41, 78, 0.88);
+    --glass-header: rgba(18, 16, 31, 0.78);
+  }
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  background-color: var(--bg-dark);
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto,
+    'Noto Sans KR', 'Malgun Gothic', 'Helvetica Neue', sans-serif;
+  background-color: var(--bg-dark); /* html 에는 배경색을 주지 말 것: 아래 조명이 가려진다 */
   color: var(--text-primary);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* 무대 조명: 움직이지 않는 한 장. 위아래 끝은 --bg-dark 로 끝난다.
+   background-attachment: fixed 는 iOS 에서 동작하지 않아 고정 요소로 그린다 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 40% at 6% 38%, rgba(108, 92, 231, 0.3) 0%, rgba(108, 92, 231, 0.16) 38%, rgba(108, 92, 231, 0) 74%),
+    radial-gradient(100% 32% at 100% 70%, rgba(176, 70, 150, 0.16) 0%, rgba(176, 70, 150, 0.085) 38%, rgba(176, 70, 150, 0) 74%);
 }
 
 #root {
@@ -32,62 +90,265 @@ body {
   flex-direction: column;
 }
 
+/* ===== 조작 층: 유리 =====
+   backdrop-filter 는 이 파일에만 쓴다. 카드·목록·버튼·입력칸에는 쓰지 않는다.
+   값에 var() 를 넣으면 사파리에서 블러가 사라질 수 있어 숫자로 적는다 (WebKit 297620) */
+.bottom-nav,
+.toast {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(6, 4, 14, 0.55),
+    0 10px 30px rgba(6, 4, 14, 0.5);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.bottom-nav { background-color: var(--glass); }
+.toast { background-color: var(--glass-thick); }
+
+/* 상단 막대: 맨 위에서는 페이지 색과 같아 보이지 않고, 내용이 밑으로 지나갈 때만 드러난다 */
+.header,
+.page-header,
+.send-header,
+.stats-header,
+.mypage-header,
+.manito-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--header-h);
+  padding: 8px 16px;
+}
+
+:is(.header, .page-header, .send-header, .stats-header, .mypage-header, .manito-header)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -16px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--glass-header);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+:is(.page-header, .send-header, .stats-header, .mypage-header, .manito-header) h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* 유리 위의 버튼은 블러 없는 채움 */
+.back-btn,
+.notification-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.back-btn {
+  padding: 0 16px 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ===== 내용 층: 카드 ===== */
+.card,
+.mini-calendar,
+.login-form,
+.schedule-form,
+.send-form,
+.schedule-card,
+.selected-schedule-info,
+.summary-item,
+.draw-status,
+.participants-section,
+.result-section,
+.manito-card,
+:where(.manito-page) :is(.empty-text, .loading-text),
+:where(.calendar-page, .attendance-manage-page, .rsvp-manage-page) .schedule-item,
+:where(.attendance-manage-page, .rsvp-manage-page) .member-list {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-card);
+}
+
+.card {
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+/* ===== 버튼 ===== */
 button {
   cursor: pointer;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--r-pill);
   padding: 12px 24px;
+  font: inherit;
   font-size: 16px;
   font-weight: 600;
-  transition: all 0.2s ease;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, color 0.15s, opacity 0.15s;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+button:active:not(:disabled) {
+  opacity: 0.7;
 }
 
+.btn-primary,
+.btn-secondary {
+  display: inline-flex; /* <Link> 에 써도 버튼 모양이 나온다 */
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* 보라 채움은 화면마다 주 동작 하나에만 */
 .btn-primary {
   background-color: var(--primary-color);
   color: white;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--primary-dark);
-}
-
-.btn-secondary {
-  background-color: transparent;
-  border: 2px solid var(--primary-color);
-  color: var(--primary-color);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--primary-color);
-  color: white;
-}
-
-input, select, textarea {
-  background-color: var(--bg-card);
-  border: 1px solid #333;
-  border-radius: 8px;
-  padding: 12px 16px;
-  font-size: 16px;
+.btn-secondary,
+.btn-edit,
+.btn-delete,
+.btn-logout,
+.month-btn,
+.reminder-add-btn,
+.reference-link-btn {
+  background-color: var(--control);
   color: var(--text-primary);
+}
+
+.btn-delete,
+.btn-logout {
+  color: var(--danger);
+}
+
+.btn-edit,
+.btn-delete,
+.btn-small,
+.btn-add-schedule,
+.reference-link-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 흐리게 만들지 않는다: '저장 중...' 도 읽혀야 한다 */
+button:disabled {
+  background-color: #3b3560;
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* ===== 입력 ===== */
+input,
+select,
+textarea {
   width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-inner);
+  background-color: var(--well);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px;
 }
 
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-color: var(--primary-color);
-}
-
-.card {
+/* 펼친 목록이 비치면 글자를 읽을 수 없다 */
+select,
+option {
   background-color: var(--bg-card);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
 }
+
+input[type='radio'],
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary-color);
+}
+
+::placeholder {
+  color: #b4b0ca;
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* input:focus 의 outline: none 보다 우선순위가 높아야 라디오·체크박스에도 보인다 */
+:is(a, button, input[type='radio'], input[type='checkbox']):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.radio-option,
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: var(--r-inner);
+  background-color: var(--well);
+  color: var(--text-primary);
+  word-break: keep-all; /* '연/습' 처럼 글자 단위로 꺾이지 않게 */
+  cursor: pointer;
+}
+
+:is(.radio-option, .checkbox-option):has(input:checked) {
+  background-color: rgba(108, 92, 231, 0.3);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* ===== 일정 유형 배지 (다섯 화면 공용) ===== */
+.type-badge,
+.schedule-type,
+.schedule-type-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+:is(.type-badge, .schedule-type, .schedule-type-badge).practice { background-color: rgba(140, 200, 255, 0.12); color: var(--practice); }
+:is(.type-badge, .schedule-type, .schedule-type-badge).performance { background-color: rgba(255, 165, 160, 0.12); color: var(--danger); }
+:is(.type-badge, .schedule-type, .schedule-type-badge).meeting { background-color: rgba(91, 227, 160, 0.12); color: var(--success); }
+:is(.type-badge, .schedule-type, .schedule-type-badge).birthday { background-color: rgba(255, 163, 228, 0.12); color: var(--birthday); }
 
 .loading-screen {
   display: flex;
@@ -101,8 +362,8 @@ input:focus, select:focus, textarea:focus {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid #333;
-  border-top-color: var(--primary-color);
+  border: 3px solid var(--hairline);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -110,5 +371,56 @@ input:focus, select:focus, textarea:focus {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ===== 접근성 설정 =====
+   iOS 사파리는 첫 조건을 지원하지 않는다. 그래서 기본 모습만으로도 읽혀야 한다 */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --surface: #231f38;
+    --well: #171427;
+    --control: #3a3557;
+    --hairline: rgba(255, 255, 255, 0.36);
+    --field-line: rgba(255, 255, 255, 0.7);
+    --glass: var(--bg-sheet);
+    --glass-thick: var(--bg-sheet);
+    --glass-header: var(--bg-dark);
+    --text-secondary: #e6e3f4;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  .bottom-nav,
+  .toast {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :is(.header, .page-header, .send-header, .stats-header, .mypage-header, .manito-header)::before {
+    inset: 0;
+    border-bottom: 1px solid var(--hairline);
+    -webkit-mask-image: none;
+    mask-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* 하나씩 적는다: * 로 끄면 마니또 선물 공개(animationend)와 Swiper 가 멈춘다 */
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .image-modal,
+  .reminder-chip {
+    animation: none;
+  }
+
+  button,
+  .poster-card,
+  .bar {
+    transition: none;
   }
 }

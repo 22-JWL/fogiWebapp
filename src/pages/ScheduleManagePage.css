@@ -4,28 +4,9 @@
   flex-direction: column;
 }
 
-:where(.schedule-manage-page) .page-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid #333;
-}
-
-:where(.schedule-manage-page) .back-btn {
-  color: var(--primary-color);
-  text-decoration: none;
-  font-size: 1.2rem;
-}
-
-:where(.schedule-manage-page) .page-header h1 {
-  font-size: 1.2rem;
-}
-
 :where(.schedule-manage-page) .page-content {
   flex: 1;
-  padding: 20px;
+  padding: 16px;
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
@@ -50,19 +31,12 @@
 }
 
 :where(.schedule-manage-page) .btn-add-schedule {
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 20px;
   background-color: var(--primary-color);
   color: white;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 :where(.schedule-manage-page) .btn-add-schedule:hover {
-  background-color: #5a67d8;
+  background-color: var(--primary-dark);
 }
 
 :where(.schedule-manage-page) .schedule-list-section h2 {
@@ -79,9 +53,7 @@
 }
 
 :where(.schedule-manage-page) .schedule-card {
-  background-color: var(--bg-card);
-  border-radius: 12px;
-  padding: 16px;
+  padding: 14px;
   margin-bottom: 12px;
 }
 
@@ -92,33 +64,6 @@
   margin-bottom: 8px;
 }
 
-:where(.schedule-manage-page) .schedule-type {
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-:where(.schedule-manage-page) .schedule-type.practice {
-  background-color: #3498db;
-  color: white;
-}
-
-:where(.schedule-manage-page) .schedule-type.performance {
-  background-color: #e74c3c;
-  color: white;
-}
-
-:where(.schedule-manage-page) .schedule-type.meeting {
-  background-color: #2ecc71;
-  color: white;
-}
-
-:where(.schedule-manage-page) .schedule-type.birthday {
-  background-color: #e91e63;
-  color: white;
-}
-
 :where(.schedule-manage-page) .schedule-date {
   color: var(--text-secondary);
   font-size: 14px;
@@ -127,7 +72,7 @@
 :where(.schedule-manage-page) .schedule-time-badge {
   color: var(--text-secondary);
   font-size: 13px;
-  background-color: var(--bg-dark);
+  background-color: var(--well);
   padding: 4px 8px;
   border-radius: 8px;
 }
@@ -154,20 +99,7 @@
   align-items: center;
   gap: 4px;
   margin-top: 10px;
-  padding: 8px 14px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 20px;
   text-decoration: none;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-}
-
-:where(.schedule-manage-page) .reference-link-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 :where(.schedule-manage-page) .schedule-actions {
@@ -176,34 +108,9 @@
   margin-top: 12px;
 }
 
-:where(.schedule-manage-page) .btn-edit,
-:where(.schedule-manage-page) .btn-delete {
-  padding: 6px 12px;
-  font-size: 13px;
-  border-radius: 6px;
-}
-
-:where(.schedule-manage-page) .btn-edit {
-  background-color: var(--primary-color);
-  color: white;
-}
-
-:where(.schedule-manage-page) .btn-delete {
-  background-color: transparent;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-}
-
-:where(.schedule-manage-page) .btn-delete:hover {
-  background-color: var(--danger);
-  color: white;
-}
-
 /* Form Styles */
 :where(.schedule-manage-page) .schedule-form {
-  background-color: var(--bg-card);
-  border-radius: 16px;
-  padding: 24px;
+  padding: 14px;
 }
 
 :where(.schedule-manage-page) .schedule-form h2 {
@@ -212,7 +119,7 @@
 }
 
 :where(.schedule-manage-page) .selected-date {
-  color: var(--primary-color);
+  color: var(--accent);
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 20px;
@@ -222,31 +129,10 @@
   margin-bottom: 16px;
 }
 
-:where(.schedule-manage-page) .schedule-form label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
 :where(.schedule-manage-page) .type-options {
   display: flex;
-  gap: 12px;
-}
-
-:where(.schedule-manage-page) .radio-option {
-  display: flex;
-  align-items: center;
   gap: 6px;
-  padding: 8px 12px;
-  background-color: var(--bg-dark);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-:where(.schedule-manage-page) .radio-option input {
-  width: auto;
-  accent-color: var(--primary-color);
+  flex-wrap: wrap;
 }
 
 :where(.schedule-manage-page) .form-row {
@@ -256,6 +142,7 @@
 
 :where(.schedule-manage-page) .form-row .form-group {
   flex: 1;
+  min-width: 0;
 }
 
 :where(.schedule-manage-page) .form-actions {
@@ -297,56 +184,17 @@
 
 :where(.schedule-manage-page) .reminder-value-input {
   width: 70px;
-  padding: 10px 12px;
   text-align: center;
-  font-size: 15px;
-  border-radius: 10px;
-  background-color: var(--bg-dark);
-  border: 1px solid #444;
-  color: var(--text-primary);
-}
-
-:where(.schedule-manage-page) .reminder-value-input:focus {
-  border-color: var(--primary-color);
-  outline: none;
 }
 
 :where(.schedule-manage-page) .reminder-unit-select {
   flex: 1;
-  padding: 10px 12px;
-  font-size: 14px;
-  border-radius: 10px;
-  background-color: var(--bg-dark);
-  border: 1px solid #444;
-  color: var(--text-primary);
   cursor: pointer;
-}
-
-:where(.schedule-manage-page) .reminder-unit-select:focus {
-  border-color: var(--primary-color);
-  outline: none;
 }
 
 :where(.schedule-manage-page) .reminder-add-btn {
-  padding: 10px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 10px;
-  background-color: var(--primary-color);
-  color: white;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-:where(.schedule-manage-page) .reminder-add-btn:hover:not(:disabled) {
-  background-color: #5a67d8;
-}
-
-:where(.schedule-manage-page) .reminder-add-btn:disabled {
-  background-color: #444;
-  color: #888;
-  cursor: not-allowed;
+  padding: 0 18px;
+  min-height: 48px;
 }
 
 /* Reminder Chips */
@@ -360,13 +208,13 @@
 :where(.schedule-manage-page) .reminder-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  color: #1a1a2e;
+  gap: 0;
+  padding: 0 0 0 14px;
+  background: rgba(196, 186, 255, 0.12);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 600;
-  border-radius: 20px;
+  border-radius: var(--r-pill);
   animation: chipAppear 0.2s ease;
 }
 
@@ -385,19 +233,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  background-color: rgba(0, 0, 0, 0.2);
-  color: #1a1a2e;
-  border: none;
-  border-radius: 50%;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  background-color: transparent;
+  color: var(--accent);
+  font-size: 18px;
 }
 
-:where(.schedule-manage-page) .chip-remove:hover {
-  background-color: rgba(0, 0, 0, 0.4);
+/* 바로 아래 라벨만: 유형 선택 칸(.radio-option)도 label 이라 함께 걸리면 글자가 꺾인다 */
+:where(.schedule-manage-page) .form-group > label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+:where(.schedule-manage-page) .type-options .radio-option {
+  flex: 1 1 62px;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+@media (max-width: 359px) {
+  :where(.schedule-manage-page) .type-options .radio-option {
+    flex-basis: 40%;
+  }
+
+  :where(.schedule-manage-page) .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
 }

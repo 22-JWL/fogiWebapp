@@ -2,26 +2,14 @@
   min-height: 100vh;
 }
 
-:where(.manito-page) .manito-header {
-  padding: 16px 20px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid #333;
-}
-
-:where(.manito-page) .manito-header h1 {
-  font-size: 1.2rem;
-}
-
 :where(.manito-page) .manito-content {
-  padding: 20px;
+  padding: 16px;
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
 }
 
 :where(.manito-page) .manito-card {
-  background-color: var(--bg-card);
-  border-radius: 12px;
   padding: 32px 20px;
   text-align: center;
 }
@@ -44,10 +32,16 @@
   overflow: visible;
 }
 
-:where(.manito-page) .gift-body { fill: var(--primary-color); }
-:where(.manito-page) .gift-top { fill: #8b7dee; }
+:where(.manito-page) .gift-body {
+  fill: var(--primary-color);
+}
+:where(.manito-page) .gift-top {
+  fill: #9c90f2;
+}
 :where(.manito-page) .gift-ribbon,
-:where(.manito-page) .gift-bow { fill: var(--warning); }
+:where(.manito-page) .gift-bow {
+  fill: var(--warning);
+}
 
 :where(.manito-page) .gift-lid,
 :where(.manito-page) .gift-base {
@@ -56,9 +50,15 @@
 }
 
 /* 흔들다가(0~55%) 뚜껑이 날아가고 사라진다 — 끝나면 onAnimationEnd로 대상이 공개된다 */
-:where(.manito-page) .gift.opening { animation: gift-shake 1.05s ease-in-out forwards; }
-:where(.manito-page) .gift.opening .gift-lid { animation: gift-lid 1.05s ease-out forwards; }
-:where(.manito-page) .gift.opening .gift-base { animation: gift-base 1.05s ease-in-out forwards; }
+:where(.manito-page) .gift.opening {
+  animation: gift-shake 1.05s ease-in-out forwards;
+}
+:where(.manito-page) .gift.opening .gift-lid {
+  animation: gift-lid 1.05s ease-out forwards;
+}
+:where(.manito-page) .gift.opening .gift-base {
+  animation: gift-base 1.05s ease-in-out forwards;
+}
 
 @keyframes gift-shake {
   0%   { transform: rotate(0deg); opacity: 1; }
@@ -97,7 +97,7 @@
   animation: manito-pop 0.4s ease-out;
   font-size: 2rem;
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--accent);
   margin-bottom: 4px;
 }
 
@@ -105,11 +105,6 @@
   font-size: 14px;
   color: var(--text-secondary);
   margin-bottom: 20px;
-}
-
-:where(.manito-page) .manito-hide-btn {
-  border: 1px solid #333;
-  color: var(--text-secondary);
 }
 
 :where(.manito-page) .manito-hint {
@@ -123,8 +118,6 @@
   text-align: center;
   color: var(--text-secondary);
   padding: 40px 20px;
-  background-color: var(--bg-card);
-  border-radius: 12px;
   font-size: 14px;
 }
 

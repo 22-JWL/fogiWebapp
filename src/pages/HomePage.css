@@ -3,47 +3,23 @@
 }
 
 :where(.home-page) .header {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid #333;
 }
 
 :where(.home-page) .notification-btn {
-  width: 44px;
-  height: 44px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s ease;
-  filter: grayscale(50%);
-}
-
-:where(.home-page) .notification-btn:hover:not(.active):not(:disabled) {
-  transform: scale(1.1);
-  filter: none;
-}
-
-:where(.home-page) .notification-btn.active {
-  cursor: default;
-  filter: none;
+  font-size: 20px;
+  padding: 0;
 }
 
 :where(.home-page) .notification-btn:disabled {
-  opacity: 0.6;
   cursor: wait;
 }
 
 :where(.home-page) .header-content h1 {
   font-size: 1.5rem;
-  color: var(--primary-color);
-  margin: 0 0 8px;
+  color: var(--accent);
+  margin: 0 0 2px;
+  letter-spacing: -0.03em;
 }
 
 :where(.home-page) .welcome-text {
@@ -57,7 +33,7 @@
 }
 
 :where(.home-page) .main-content {
-  padding: 20px;
+  padding: 16px;
   max-width: 600px;
   margin: 0 auto;
 }
@@ -86,8 +62,13 @@
 
 :where(.home-page) .see-all {
   font-size: 13px;
-  color: var(--primary-color);
+  color: var(--accent);
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  padding-left: 16px;
 }
 
 :where(.home-page) .see-all:hover {
@@ -98,7 +79,7 @@
 :where(.home-page) .schedule-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 :where(.home-page) .schedule-item {
@@ -106,36 +87,8 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background-color: var(--bg-dark);
-  border-radius: 8px;
-}
-
-:where(.home-page) .schedule-type {
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-:where(.home-page) .schedule-type.practice {
-  background-color: rgba(52, 152, 219, 0.2);
-  color: #3498db;
-}
-
-:where(.home-page) .schedule-type.performance {
-  background-color: rgba(231, 76, 60, 0.2);
-  color: #e74c3c;
-}
-
-:where(.home-page) .schedule-type.meeting {
-  background-color: rgba(46, 204, 113, 0.2);
-  color: #2ecc71;
-}
-
-:where(.home-page) .schedule-type.birthday {
-  background-color: rgba(233, 30, 99, 0.2);
-  color: #e91e63;
+  background-color: var(--well);
+  border-radius: var(--r-inner);
 }
 
 :where(.home-page) .schedule-info {
@@ -173,7 +126,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 12px;
-  background-color: var(--bg-dark);
+  background-color: var(--well);
   border-radius: 8px;
 }
 
@@ -245,15 +198,18 @@
 }
 
 :where(.home-page) .photo-btn {
-  display: block;
+  display: flex;
   text-align: center;
-  padding: 12px;
+  padding: 0 24px;
   background-color: var(--primary-color);
   color: white;
   text-decoration: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
+  border-radius: var(--r-pill);
+  font-size: 16px;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
 }
 
 :where(.home-page) .photo-btn:hover {
@@ -288,14 +244,15 @@
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
+  font-weight: 600;
 }
 
 :where(.home-page) .role-badge.manager {
-  background-color: var(--primary-color);
-  color: white;
+  background-color: rgba(196, 186, 255, 0.12);
+  color: var(--accent);
 }
 
 :where(.home-page) .role-badge.member {
-  background-color: #333;
-  color: var(--text-secondary);
+  background-color: var(--control);
+  color: var(--text-primary);
 }

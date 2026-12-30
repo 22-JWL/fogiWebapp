@@ -61,6 +61,7 @@ export default function MonthCalendar({ calendar, hint }: { calendar: MonthCalen
         <span className="calendar-legend-item"><span className="dot practice"></span> 연습</span>
         <span className="calendar-legend-item"><span className="dot performance"></span> 공연</span>
         <span className="calendar-legend-item"><span className="dot meeting"></span> 회식</span>
+        <span className="calendar-legend-item"><span className="dot birthday"></span> 생일</span>
       </div>
     </>
   )

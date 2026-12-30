@@ -176,6 +176,7 @@ export default function HomePage() {
           className={`notification-btn ${hasToken ? 'active' : ''}`}
           onClick={hasToken ? handleDisableNotifications : handleEnableNotifications}
           disabled={isRegistering}
+          aria-label={hasToken ? '알림 끄기' : '알림 켜기'}
         >
           {isRegistering ? '...' : hasToken ? '🔔' : '🔕'}
         </button>

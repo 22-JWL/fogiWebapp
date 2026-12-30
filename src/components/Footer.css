@@ -1,6 +1,6 @@
 .app-footer {
-  background: linear-gradient(180deg, #1a1a2e 0%, #2d1f3d 100%);
-  padding: 40px 20px 100px;
+  padding: 24px 16px;
+  border-top: 1px solid var(--hairline);
 }
 
 .footer-grid {
@@ -94,14 +94,17 @@
 }
 
 .footer-bottom {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 16px;
   text-align: center;
 }
 
 .footer-copyright {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
   margin: 0;
+}
+
+/* 외부 카드 문서는 밝은 테마라서, 맞춰 주지 않으면 브라우저가 뒤에 흰 상자를 깐다 */
+.app-footer object {
+  color-scheme: light;
 }
